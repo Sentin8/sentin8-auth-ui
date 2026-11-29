@@ -15,7 +15,7 @@ authentication surface of the platform: sign-in, sign-up, MFA, password reset,
 email verification, OAuth consent (including FDX-style account selection),
 RFC 8628 device approval, CIBA Assisted Login confirmation, and EUDI wallet
 sign-in. It is built as a static Flutter Web bundle and embedded directly in
-the Sentin8:Auth Rust server, which serves it from the same hostname as the
+the Sentin8:Auth service, which serves it from the same hostname as the
 OAuth endpoints. All API calls are same-origin against the Auth service's own
 `/v1/*` and `/oauth/*` APIs - the app is the auth web tier, not a BFF client.
 
@@ -43,7 +43,7 @@ OAuth endpoints. All API calls are same-origin against the Auth service's own
 
 ## 3. Architecture & High-Level Design
 
-The Auth Rust server serves both the UI (static files, SPA fallback to
+The Auth service serves both the UI (static files, SPA fallback to
 `index.html`) and the API on one origin. The app renders one page per auth
 step, driven by the browser URL; every completed step round-trips the OAuth
 context (`client_id`, `redirect_uri`, `state`, `code_challenge`, `scope`) to
@@ -56,7 +56,7 @@ graph TD
         BR["BrandingProvider<br/>GET /v1/branding"]
         API["AuthApi (http client)<br/>CSRF + correlation headers"]
     end
-    subgraph AuthSrv["Sentin8:Auth (Rust, same origin)"]
+    subgraph AuthSrv["Sentin8:Auth (same origin)"]
         STATIC["ServeDir + SPA fallback<br/>apps/auth-ui/build/web"]
         OAUTH[("/oauth/authorize · /oauth/authorize/continue")]
         V1[("/v1/sign-in · /v1/sign-up · /v1/mfa/verify<br/>/v1/password/* · /v1/email/verify · /v1/session<br/>/device/verify · /v1/ciba/assisted/*<br/>/v1/auth/wallet/* · /v1/auth/consent/accounts")]
