@@ -8,7 +8,7 @@
 // Displays the OAuth client name, requested scopes, and asks the user
 // to approve or deny the authorization. When a consent flow is detected
 // (consent_flow param set by Sentin8:Auth's authorize redirect), the
-// consent screen fetches the RFW consent page definition from the
+// consent screen fetches the SDUI consent page definition from the
 // vertical service that owns the consent flow (via /v1/auth/consent/ui).
 // For the platform-default consent (OIDC standard scopes only), a
 // simple approve/deny is shown with no vertical knowledge.
@@ -88,7 +88,7 @@ class _ConsentPageState extends State<ConsentPage> {
 
   // OIDC standard scope descriptions - these are platform-builtin (OIDC spec,
   // not vertical-specific). All other scope descriptions come from the
-  // vertical service's RFW consent page definition (fetched via
+  // vertical service's SDUI consent page definition (fetched via
   // GET /v1/auth/consent/ui). For the platform-default consent page (no
   // consent flow), only OIDC standard scopes are shown.
   String _scopeDescription(String scope) => switch (scope) {
@@ -96,7 +96,7 @@ class _ConsentPageState extends State<ConsentPage> {
     'profile' => 'Read your profile information',
     'email' => 'Read your email address',
     'offline_access' => 'Maintain access when you are offline',
-    _ => scope, // Non-OIDC scopes are described by the RFW consent page
+    _ => scope, // Non-OIDC scopes are described by the SDUI consent page
   };
 
   IconData _scopeIcon(String scope) => switch (scope) {
@@ -111,7 +111,7 @@ class _ConsentPageState extends State<ConsentPage> {
   void initState() {
     super.initState();
     // Account selection is triggered when a consent flow is present
-    // (the vertical service's RFW consent page declares whether account
+    // (the vertical service's SDUI consent page declares whether account
     // selection is needed). For now, we fetch accounts if a consent_flow
     // is present and user/session tokens are available.
     if (_hasConsentFlow && widget.userId != null && widget.sessionToken != null) {

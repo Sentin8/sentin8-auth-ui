@@ -174,7 +174,7 @@ graph TD
   is not wired to a backend endpoint yet.
 - Tenant `customCss` is fetched and parsed but not applied; the UI renders
   with its compiled theme plus branding color/font/logo overrides only.
-- The consent page does not yet consume the server-side RFW consent UI
+- The consent page does not yet consume the server-side SDUI consent UI
   definition; it renders its own native layout.
 
 ---
