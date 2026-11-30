@@ -11,6 +11,7 @@
 import 'package:web/web.dart' as web;
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../branding_provider.dart';
 
 class AccountRecoveryPage extends StatefulWidget {
   const AccountRecoveryPage({super.key});
@@ -39,6 +40,7 @@ class _AccountRecoveryPageState extends State<AccountRecoveryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingProvider.of(context);
     return Scaffold(
       body: GlassPanel(
         maxWidth: 440,
@@ -47,9 +49,14 @@ class _AccountRecoveryPageState extends State<AccountRecoveryPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.help_outline, color: Sentin8Colors.warningAmber, size: 48),
+            Sentin8Logo(
+                size: 36,
+                logoUrl: branding.logoUrl,
+                logoIconUrl: branding.logoIconUrl,
+                logoUrlLight: branding.logoUrlLight,
+                logoIconUrlLight: branding.logoIconUrlLight),
             const SizedBox(height: Sentin8Spacing.lg),
-            Text('Account Recovery', style: Sentin8Text.h2, textAlign: TextAlign.center),
+            Text('Account Recovery', style: h2For(context), textAlign: TextAlign.center),
             const SizedBox(height: Sentin8Spacing.xl),
             if (_submitted) ...[
               const SuccessBanner(message: 'If an account exists, recovery instructions have been sent to your email.'),
@@ -58,7 +65,7 @@ class _AccountRecoveryPageState extends State<AccountRecoveryPage> {
             ] else ...[
               Text(
                 'Lost access to your authenticator? Enter your email and we\'ll guide you through the account recovery process.',
-                style: Sentin8Text.bodySecondary,
+                style: bodySecondaryFor(context),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: Sentin8Spacing.lg),

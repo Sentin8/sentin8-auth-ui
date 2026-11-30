@@ -288,7 +288,12 @@ class _ConsentPageState extends State<ConsentPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Sentin8Logo(size: 32, logoUrl: BrandingProvider.of(context).logoUrl, logoIconUrl: BrandingProvider.of(context).logoIconUrl),
+              Sentin8Logo(
+                size: 32,
+                logoUrl: BrandingProvider.of(context).logoUrl,
+                logoIconUrl: BrandingProvider.of(context).logoIconUrl,
+                logoUrlLight: BrandingProvider.of(context).logoUrlLight,
+                logoIconUrlLight: BrandingProvider.of(context).logoIconUrlLight),
               const SizedBox(height: Sentin8Spacing.lg),
               Text('Authorize Application', style: h2For(context), textAlign: TextAlign.center),
               const SizedBox(height: Sentin8Spacing.sm),

@@ -10,6 +10,7 @@
 import 'package:web/web.dart' as web;
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../branding_provider.dart';
 import '../api.dart';
 
 class EmailVerifyPage extends StatefulWidget {
@@ -51,6 +52,7 @@ class _EmailVerifyPageState extends State<EmailVerifyPage> {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingProvider.of(context);
     return Scaffold(
       body: GlassPanel(
         maxWidth: 440,
@@ -59,20 +61,27 @@ class _EmailVerifyPageState extends State<EmailVerifyPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Sentin8Logo(
+                size: 36,
+                logoUrl: branding.logoUrl,
+                logoIconUrl: branding.logoIconUrl,
+                logoUrlLight: branding.logoUrlLight,
+                logoIconUrlLight: branding.logoIconUrlLight),
+            const SizedBox(height: Sentin8Spacing.lg),
             if (_isLoading) ...[
               const LoadingSpinner(label: 'Verifying your email…'),
             ] else if (_verified) ...[
               const Icon(Icons.mark_email_read_outlined, color: Sentin8Colors.successGold, size: 48),
               const SizedBox(height: Sentin8Spacing.lg),
-              Text('Email Verified', style: Sentin8Text.h2, textAlign: TextAlign.center),
+              Text('Email Verified', style: h2For(context), textAlign: TextAlign.center),
               const SizedBox(height: Sentin8Spacing.sm),
-              Text('Your email has been verified successfully.', style: Sentin8Text.bodySecondary, textAlign: TextAlign.center),
+              Text('Your email has been verified successfully.', style: bodySecondaryFor(context), textAlign: TextAlign.center),
               const SizedBox(height: Sentin8Spacing.xl),
               FilledButton(onPressed: () => web.window.location.href = '/sign-in', child: const Text('Continue to sign in')),
             ] else ...[
               const Icon(Icons.error_outline, color: Sentin8Colors.errorCrimson, size: 48),
               const SizedBox(height: Sentin8Spacing.lg),
-              Text('Verification Failed', style: Sentin8Text.h2, textAlign: TextAlign.center),
+              Text('Verification Failed', style: h2For(context), textAlign: TextAlign.center),
               const SizedBox(height: Sentin8Spacing.sm),
               Text(_error ?? 'Could not verify your email.', style: const TextStyle(color: Sentin8Colors.errorCrimson), textAlign: TextAlign.center),
               const SizedBox(height: Sentin8Spacing.xl),

@@ -21,6 +21,8 @@ import 'package:web/web.dart' as web;
 class Branding {
   final String logoUrl;
   final String logoIconUrl;
+  final String logoUrlLight;
+  final String logoIconUrlLight;
   final String primaryColor;
   final String accentColor;
   final String fontFamily;
@@ -34,6 +36,8 @@ class Branding {
   const Branding({
     this.logoUrl = '',
     this.logoIconUrl = '',
+    this.logoUrlLight = '',
+    this.logoIconUrlLight = '',
     this.primaryColor = '',
     this.accentColor = '',
     this.fontFamily = '',
@@ -47,6 +51,10 @@ class Branding {
 
   bool get hasLogo => logoUrl.isNotEmpty;
   bool get hasLogoIcon => logoIconUrl.isNotEmpty;
+  /// True when the tenant set a light-theme logo asset.
+  bool get hasLogoLight => logoUrlLight.isNotEmpty;
+  /// True when the tenant set a light-theme icon asset.
+  bool get hasLogoIconLight => logoIconUrlLight.isNotEmpty;
   bool get hasPrimaryColor => primaryColor.isNotEmpty;
   bool get hasAccentColor => accentColor.isNotEmpty;
   bool get hasFontFamily => fontFamily.isNotEmpty;
@@ -93,6 +101,9 @@ class BrandingProvider extends InheritedWidget {
   bool updateShouldNotify(BrandingProvider oldWidget) =>
       branding.logoUrl != oldWidget.branding.logoUrl ||
       branding.logoIconUrl != oldWidget.branding.logoIconUrl ||
+      branding.logoUrlLight != oldWidget.branding.logoUrlLight ||
+      branding.logoIconUrlLight != oldWidget.branding.logoIconUrlLight ||
+      branding.customCss != oldWidget.branding.customCss ||
       branding.primaryColor != oldWidget.branding.primaryColor ||
       branding.accentColor != oldWidget.branding.accentColor ||
       branding.fontFamily != oldWidget.branding.fontFamily ||
@@ -115,7 +126,6 @@ class BrandingScope extends StatefulWidget {
 
 class _BrandingScopeState extends State<BrandingScope> {
   Branding _branding = const Branding();
-  bool _loaded = false;
 
   @override
   void initState() {
@@ -123,38 +133,51 @@ class _BrandingScopeState extends State<BrandingScope> {
     _fetchBranding();
   }
 
+  /// The `client_id` on the current URL, when present.
+  ///
+  /// The hosted UI is reached from an authorize redirect that carries the
+  /// requesting client's `client_id`, so the branding fetch resolves the
+  /// app scope for exactly the app being signed into. Absent (platform
+  /// sign-in, direct deep link) the env merge answers.
+  String _currentClientId() {
+    final params = web.window.location.search;
+    if (params.isEmpty) return '';
+    return Uri.parse(params).queryParameters['client_id'] ?? '';
+  }
+
   Future<void> _fetchBranding() async {
     try {
+      final clientId = _currentClientId();
+      final url = clientId.isEmpty
+          ? '/v1/branding'
+          : '/v1/branding?client_id=${Uri.encodeQueryComponent(clientId)}';
       final response = await web.window.fetch(
-        '/v1/branding'.toJS,
+        url.toJS,
         web.RequestInit(method: 'GET', credentials: 'include'),
       ).toDart;
-      if (response.status == 200) {
-        final raw = (await response.text().toDart).toDart;
-        final data = jsonDecode(raw) as Map<String, dynamic>;
-        if (mounted) {
-          setState(() {
-            _branding = Branding(
-              logoUrl: data['logo_url'] as String? ?? '',
-              logoIconUrl: data['logo_icon_url'] as String? ?? '',
-              primaryColor: data['primary_color'] as String? ?? '',
-              accentColor: data['accent_color'] as String? ?? '',
-              fontFamily: data['font_family'] as String? ?? '',
-              themeMode: data['theme_mode'] as String? ?? '',
-              customCss: data['custom_css'] as String? ?? '',
-              signInText: data['sign_in_text'] as String? ?? '',
-              organizationName: data['organization_name'] as String? ?? '',
-              privacyUrl: data['privacy_url'] as String? ?? '',
-              termsUrl: data['terms_url'] as String? ?? '',
-            );
-            _loaded = true;
-          });
-        }
-      } else {
-        if (mounted) setState(() => _loaded = true);
-      }
+      if (response.status != 200) return;
+      final raw = (await response.text().toDart).toDart;
+      final data = jsonDecode(raw) as Map<String, dynamic>;
+      if (!mounted) return;
+      setState(() {
+        _branding = Branding(
+          logoUrl: data['logo_url'] as String? ?? '',
+          logoIconUrl: data['logo_icon_url'] as String? ?? '',
+          logoUrlLight: data['logo_url_light'] as String? ?? '',
+          logoIconUrlLight: data['logo_icon_url_light'] as String? ?? '',
+          primaryColor: data['primary_color'] as String? ?? '',
+          accentColor: data['accent_color'] as String? ?? '',
+          fontFamily: data['font_family'] as String? ?? '',
+          themeMode: data['theme_mode'] as String? ?? '',
+          customCss: data['custom_css'] as String? ?? '',
+          signInText: data['sign_in_text'] as String? ?? '',
+          organizationName: data['organization_name'] as String? ?? '',
+          privacyUrl: data['privacy_url'] as String? ?? '',
+          termsUrl: data['terms_url'] as String? ?? '',
+        );
+      });
     } catch (_) {
-      if (mounted) setState(() => _loaded = true);
+      // Graceful degradation: keep the compiled defaults on any failure.
     }
   }
 

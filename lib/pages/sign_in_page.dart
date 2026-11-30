@@ -457,7 +457,9 @@ class _SignInPageState extends State<SignInPage> {
                   Sentin8Logo(
                       size: 36,
                       logoUrl: branding.logoUrl,
-                      logoIconUrl: branding.logoIconUrl),
+                      logoIconUrl: branding.logoIconUrl,
+                      logoUrlLight: branding.logoUrlLight,
+                      logoIconUrlLight: branding.logoIconUrlLight),
                   if (_clientDisplay != null) ...[
                     const SizedBox(height: Sentin8Spacing.md),
                     ClientIdentityStrip(display: _clientDisplay!),
@@ -508,10 +510,7 @@ class _SignInPageState extends State<SignInPage> {
                         Flexible(
                           child: Text("Don't have an account? ",
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).brightness ==
-                                      Brightness.light
-                                  ? Sentin8Text.bodySecondaryLight
-                                  : Sentin8Text.bodySecondary),
+                              style: bodySecondaryFor(context)),
                         ),
                         TextButton(
                           onPressed: () => _navigateTo('/sign-up'
@@ -568,9 +567,7 @@ class _SignInPageState extends State<SignInPage> {
                       Text(
                         'This account requires a verification code after the password.',
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).brightness == Brightness.light
-                            ? Sentin8Text.captionLight
-                            : Sentin8Text.caption,
+                        style: captionFor(context),
                       ),
                     ],
                     const SizedBox(height: Sentin8Spacing.md),
@@ -634,10 +631,7 @@ class _SignInPageState extends State<SignInPage> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: Sentin8Spacing.md),
                               child: Text('or',
-                                  style: Theme.of(context).brightness ==
-                                          Brightness.light
-                                      ? Sentin8Text.captionLight
-                                      : Sentin8Text.caption)),
+                                  style: captionFor(context))),
                           Expanded(
                               child:
                                   Divider(color: Theme.of(context).dividerColor)),
@@ -664,10 +658,7 @@ class _SignInPageState extends State<SignInPage> {
                         Flexible(
                           child: Text("Don't have an account? ",
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).brightness ==
-                                      Brightness.light
-                                  ? Sentin8Text.bodySecondaryLight
-                                  : Sentin8Text.bodySecondary),
+                              style: bodySecondaryFor(context)),
                         ),
                         TextButton(
                           onPressed: () => _navigateTo('/sign-up'

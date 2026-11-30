@@ -96,7 +96,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
     try {
       final api = AuthApi(baseUrl: web.window.location.origin);
-      final res = await api.signUp(
+      await api.signUp(
         _emailCtrl.text,
         _passwordCtrl.text,
         firstName: _firstNameCtrl.text.isNotEmpty ? _firstNameCtrl.text : null,
@@ -196,7 +196,12 @@ class _SignUpPageState extends State<SignUpPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Sentin8Logo(size: 36, logoUrl: branding.logoUrl, logoIconUrl: branding.logoIconUrl),
+                  Sentin8Logo(
+            size: 36,
+            logoUrl: branding.logoUrl,
+            logoIconUrl: branding.logoIconUrl,
+            logoUrlLight: branding.logoUrlLight,
+            logoIconUrlLight: branding.logoIconUrlLight),
                   const SizedBox(height: Sentin8Spacing.lg),
                   Text(heading, style: h2For(context), textAlign: TextAlign.center),
                   const SizedBox(height: Sentin8Spacing.xl),
@@ -242,7 +247,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     const SizedBox(height: Sentin8Spacing.xs),
                     Row(
                       children: [
-                        Text('Password strength: ', style: Theme.of(context).brightness == Brightness.light ? Sentin8Text.captionLight : Sentin8Text.caption),
+                        Text('Password strength: ', style: captionFor(context)),
                         Text(strength, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _strengthColor(strength))),
                       ],
                     ),
@@ -260,7 +265,7 @@ class _SignUpPageState extends State<SignUpPage> {
                   Row(
                     children: [
                       Checkbox(value: _acceptTerms, onChanged: (v) => setState(() => _acceptTerms = v ?? false)),
-                      Expanded(child: Text('I accept the Terms of Service and Privacy Policy', style: Theme.of(context).brightness == Brightness.light ? Sentin8Text.captionLight : Sentin8Text.caption)),
+                      Expanded(child: Text('I accept the Terms of Service and Privacy Policy', style: captionFor(context))),
                     ],
                   ),
                   const SizedBox(height: Sentin8Spacing.lg),
@@ -277,7 +282,15 @@ class _SignUpPageState extends State<SignUpPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Already have an account? ', style: Theme.of(context).brightness == Brightness.light ? Sentin8Text.bodySecondaryLight : Sentin8Text.bodySecondary),
+                      // Flexible: the row is inside a fixed-width card, and a
+                      // long label must ellipsize rather than overflow.
+                      Flexible(
+                        child: Text(
+                          'Already have an account? ',
+                          overflow: TextOverflow.ellipsis,
+                          style: bodySecondaryFor(context),
+                        ),
+                      ),
                       TextButton(
                         onPressed: () {
                           // Navigate to /sign-in preserving ALL OAuth params.

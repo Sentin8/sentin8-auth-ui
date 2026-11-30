@@ -184,7 +184,7 @@ class _AssistedLoginPageState extends State<AssistedLoginPage> {
         children: [
           Icon(Icons.error_outline, size: 48, color: Sentin8Colors.errorCrimson),
           const SizedBox(height: Sentin8Spacing.md),
-          Text(_error!, textAlign: TextAlign.center, style: Sentin8Text.body),
+          Text(_error!, textAlign: TextAlign.center, style: bodyFor(context)),
         ],
       );
     }
@@ -200,13 +200,13 @@ class _AssistedLoginPageState extends State<AssistedLoginPage> {
           Text(
             'You are authenticated',
             textAlign: TextAlign.center,
-            style: Sentin8Text.h2,
+            style: h2For(context),
           ),
           const SizedBox(height: Sentin8Spacing.sm),
           Text(
             'The teller can now proceed with your request. You can close this tab.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.body,
+            style: bodyFor(context),
           ),
         ],
       );
@@ -220,7 +220,7 @@ class _AssistedLoginPageState extends State<AssistedLoginPage> {
         children: [
           Icon(Icons.cancel_outlined, size: 48, color: Sentin8Colors.errorCrimson),
           const SizedBox(height: Sentin8Spacing.md),
-          Text('Request denied', textAlign: TextAlign.center, style: Sentin8Text.h2),
+          Text('Request denied', textAlign: TextAlign.center, style: h2For(context)),
         ],
       );
     }
@@ -230,9 +230,14 @@ class _AssistedLoginPageState extends State<AssistedLoginPage> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Sentin8Logo(size: 36, logoUrl: branding.logoUrl, logoIconUrl: branding.logoIconUrl),
+        Sentin8Logo(
+            size: 36,
+            logoUrl: branding.logoUrl,
+            logoIconUrl: branding.logoIconUrl,
+            logoUrlLight: branding.logoUrlLight,
+            logoIconUrlLight: branding.logoIconUrlLight),
         const SizedBox(height: Sentin8Spacing.lg),
-        Text('Assisted Login Request', textAlign: TextAlign.center, style: Sentin8Text.h2),
+        Text('Assisted Login Request', textAlign: TextAlign.center, style: h2For(context)),
         const SizedBox(height: Sentin8Spacing.md),
         // Binding message.
         if (_bindingMessage != null) ...[
@@ -242,7 +247,7 @@ class _AssistedLoginPageState extends State<AssistedLoginPage> {
               color: Sentin8Colors.glassFill,
               borderRadius: BorderRadius.circular(Sentin8Spacing.sm),
             ),
-            child: Text(_bindingMessage!, textAlign: TextAlign.center, style: Sentin8Text.body),
+            child: Text(_bindingMessage!, textAlign: TextAlign.center, style: bodyFor(context)),
           ),
           const SizedBox(height: Sentin8Spacing.sm),
         ],
@@ -251,31 +256,31 @@ class _AssistedLoginPageState extends State<AssistedLoginPage> {
           Text(
             'Reference code: $_shortCode',
             textAlign: TextAlign.center,
-            style: Sentin8Text.caption.copyWith(color: Sentin8Colors.textSecondary),
+            style: captionFor(context).copyWith(color: Sentin8Colors.textSecondary),
           ),
           const SizedBox(height: Sentin8Spacing.sm),
           Text(
             'Verify this code matches what the teller showed you.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.caption,
+            style: captionFor(context),
           ),
           const SizedBox(height: Sentin8Spacing.lg),
         ],
         // Requested scopes.
         if (_scope != null && _scope!.isNotEmpty) ...[
-          Text('Requested access:', style: Sentin8Text.label),
+          Text('Requested access:', style: labelFor(context)),
           const SizedBox(height: Sentin8Spacing.xs),
-          Text(_scope!, style: Sentin8Text.caption),
+          Text(_scope!, style: captionFor(context)),
           const SizedBox(height: Sentin8Spacing.lg),
         ],
         if (_error != null) ...[
-          Text(_error!, style: Sentin8Text.body.copyWith(color: Sentin8Colors.errorCrimson)),
+          Text(_error!, style: bodyFor(context).copyWith(color: Sentin8Colors.errorCrimson)),
           const SizedBox(height: Sentin8Spacing.md),
         ],
         // If the customer has a session, show "Confirm" button.
         if (_hasSession) ...[
           if (_customerEmail != null)
-            Text('Signed in as $_customerEmail', textAlign: TextAlign.center, style: Sentin8Text.caption),
+            Text('Signed in as $_customerEmail', textAlign: TextAlign.center, style: captionFor(context)),
           const SizedBox(height: Sentin8Spacing.md),
           FilledButton(
             onPressed: _isCompleting ? null : _confirmWithSession,

@@ -88,6 +88,14 @@ class _AuthApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       initialRoute: initialRoute,
       onGenerateRoute: _generateRoute,
+      // Apply the tenant's custom CSS to the host document once branding
+      // arrives; clearing the field removes the injected element.
+      builder: (context, child) => Stack(
+        children: [
+          if (child != null) child,
+          TenantCssInjector(css: branding.customCss),
+        ],
+      ),
     );
   }
 

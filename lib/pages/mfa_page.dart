@@ -13,6 +13,7 @@ import 'package:web/web.dart' as web;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../theme.dart';
+import '../branding_provider.dart';
 import '../api.dart';
 
 class MfaPage extends StatefulWidget {
@@ -95,6 +96,7 @@ class _MfaPageState extends State<MfaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingProvider.of(context);
     return Scaffold(
       body: GlassPanel(
         maxWidth: 440,
@@ -103,11 +105,16 @@ class _MfaPageState extends State<MfaPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.shield_outlined, color: Sentin8Colors.royalGold, size: 48),
+            Sentin8Logo(
+                size: 36,
+                logoUrl: branding.logoUrl,
+                logoIconUrl: branding.logoIconUrl,
+                logoUrlLight: branding.logoUrlLight,
+                logoIconUrlLight: branding.logoIconUrlLight),
             const SizedBox(height: Sentin8Spacing.lg),
-            Text('Two-Factor Authentication', style: Sentin8Text.h2, textAlign: TextAlign.center),
+            Text('Two-Factor Authentication', style: h2For(context), textAlign: TextAlign.center),
             const SizedBox(height: Sentin8Spacing.sm),
-            Text('Enter the 6-digit code from your authenticator app.', style: Sentin8Text.bodySecondary, textAlign: TextAlign.center),
+            Text('Enter the 6-digit code from your authenticator app.', style: bodySecondaryFor(context), textAlign: TextAlign.center),
             const SizedBox(height: Sentin8Spacing.xl),
             if (_error != null) ...[
               ErrorBanner(message: _error!, onDismiss: () => setState(() => _error = null)),

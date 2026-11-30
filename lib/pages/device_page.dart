@@ -262,12 +262,12 @@ class _DevicePageState extends State<DevicePage> {
         children: [
           const Icon(Icons.check_circle_outline, size: 48, color: Sentin8Colors.successGold),
           const SizedBox(height: Sentin8Spacing.md),
-          Text('Device approved', textAlign: TextAlign.center, style: Sentin8Text.h2),
+          Text('Device approved', textAlign: TextAlign.center, style: h2For(context)),
           const SizedBox(height: Sentin8Spacing.sm),
           Text(
             'The CLI is now signed in. You can close this tab.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.body,
+            style: bodyFor(context),
           ),
         ],
       );
@@ -281,12 +281,12 @@ class _DevicePageState extends State<DevicePage> {
         children: [
           const Icon(Icons.block_outlined, size: 48, color: Sentin8Colors.errorCrimson),
           const SizedBox(height: Sentin8Spacing.md),
-          Text('Device denied', textAlign: TextAlign.center, style: Sentin8Text.h2),
+          Text('Device denied', textAlign: TextAlign.center, style: h2For(context)),
           const SizedBox(height: Sentin8Spacing.sm),
           Text(
             'The request was denied. The CLI will stop asking. You can close this tab.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.body,
+            style: bodyFor(context),
           ),
         ],
       );
@@ -300,12 +300,12 @@ class _DevicePageState extends State<DevicePage> {
         children: [
           const Icon(Icons.error_outline, size: 48, color: Sentin8Colors.errorCrimson),
           const SizedBox(height: Sentin8Spacing.md),
-          Text('Code not accepted', textAlign: TextAlign.center, style: Sentin8Text.h2),
+          Text('Code not accepted', textAlign: TextAlign.center, style: h2For(context)),
           const SizedBox(height: Sentin8Spacing.sm),
           Text(
             _error ?? 'This code has expired or was already used. Run the command again.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.body,
+            style: bodyFor(context),
           ),
         ],
       );
@@ -320,14 +320,19 @@ class _DevicePageState extends State<DevicePage> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Sentin8Logo(size: 36, logoUrl: branding.logoUrl, logoIconUrl: branding.logoIconUrl),
+          Sentin8Logo(
+            size: 36,
+            logoUrl: branding.logoUrl,
+            logoIconUrl: branding.logoIconUrl,
+            logoUrlLight: branding.logoUrlLight,
+            logoIconUrlLight: branding.logoIconUrlLight),
           const SizedBox(height: Sentin8Spacing.lg),
-          Text('Device Sign-In Request', textAlign: TextAlign.center, style: Sentin8Text.h2),
+          Text('Device Sign-In Request', textAlign: TextAlign.center, style: h2For(context)),
           const SizedBox(height: Sentin8Spacing.md),
           Text(
             'Enter the code displayed on your device.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.body,
+            style: bodyFor(context),
           ),
           const SizedBox(height: Sentin8Spacing.lg),
           TextField(
@@ -353,7 +358,7 @@ class _DevicePageState extends State<DevicePage> {
             Text(
               _error!,
               textAlign: TextAlign.center,
-              style: Sentin8Text.body.copyWith(color: Sentin8Colors.errorCrimson),
+              style: bodyFor(context).copyWith(color: Sentin8Colors.errorCrimson),
             ),
           ],
           const SizedBox(height: Sentin8Spacing.lg),
@@ -372,14 +377,19 @@ class _DevicePageState extends State<DevicePage> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Sentin8Logo(size: 36, logoUrl: branding.logoUrl, logoIconUrl: branding.logoIconUrl),
+        Sentin8Logo(
+            size: 36,
+            logoUrl: branding.logoUrl,
+            logoIconUrl: branding.logoIconUrl,
+            logoUrlLight: branding.logoUrlLight,
+            logoIconUrlLight: branding.logoIconUrlLight),
         const SizedBox(height: Sentin8Spacing.lg),
-        Text('Device Sign-In Request', textAlign: TextAlign.center, style: Sentin8Text.h2),
+        Text('Device Sign-In Request', textAlign: TextAlign.center, style: h2For(context)),
         const SizedBox(height: Sentin8Spacing.md),
         Text(
           'A command-line client is requesting access to your Sentin8 account.',
           textAlign: TextAlign.center,
-          style: Sentin8Text.body,
+          style: bodyFor(context),
         ),
         const SizedBox(height: Sentin8Spacing.md),
         // The code being approved - cross-check against the CLI output.
@@ -392,20 +402,20 @@ class _DevicePageState extends State<DevicePage> {
           child: Text(
             widget.userCode,
             textAlign: TextAlign.center,
-            style: Sentin8Text.h2.copyWith(letterSpacing: 2),
+            style: h2For(context).copyWith(letterSpacing: 2),
           ),
         ),
         const SizedBox(height: Sentin8Spacing.sm),
         Text(
           'Verify this code matches the one shown in your terminal.',
           textAlign: TextAlign.center,
-          style: Sentin8Text.caption,
+          style: captionFor(context),
         ),
         const SizedBox(height: Sentin8Spacing.lg),
         if (_error != null) ...[
           Text(
             _error!,
-            style: Sentin8Text.body.copyWith(color: Sentin8Colors.errorCrimson),
+            style: bodyFor(context).copyWith(color: Sentin8Colors.errorCrimson),
           ),
           const SizedBox(height: Sentin8Spacing.md),
         ],
@@ -416,7 +426,7 @@ class _DevicePageState extends State<DevicePage> {
           Text(
             'This account requires multi-factor authentication. Enter the 6-digit code from your authenticator app.',
             textAlign: TextAlign.center,
-            style: Sentin8Text.bodySecondary,
+            style: bodySecondaryFor(context),
           ),
           const SizedBox(height: Sentin8Spacing.md),
           Row(
@@ -473,7 +483,7 @@ class _DevicePageState extends State<DevicePage> {
             Text(
               'Signed in as $_sessionEmail',
               textAlign: TextAlign.center,
-              style: Sentin8Text.caption,
+              style: captionFor(context),
             ),
           const SizedBox(height: Sentin8Spacing.md),
           Row(

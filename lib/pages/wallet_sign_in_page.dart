@@ -126,28 +126,33 @@ class _WalletSignInPageState extends State<WalletSignInPage> {
                   children: [
                     Builder(builder: (context) {
                       final branding = BrandingProvider.of(context);
-                      return Sentin8Logo(size: 36, logoUrl: branding.logoUrl, logoIconUrl: branding.logoIconUrl);
+                      return Sentin8Logo(
+            size: 36,
+            logoUrl: branding.logoUrl,
+            logoIconUrl: branding.logoIconUrl,
+            logoUrlLight: branding.logoUrlLight,
+            logoIconUrlLight: branding.logoIconUrlLight);
                     }),
                     const SizedBox(height: Sentin8Spacing.lg),
-                    Text('Sign in with your wallet', style: Sentin8Text.h2, textAlign: TextAlign.center),
+                    Text('Sign in with your wallet', style: h2For(context), textAlign: TextAlign.center),
                     const SizedBox(height: Sentin8Spacing.md),
                     Text(
                       'Use your EUDI wallet to sign in securely. '
                       'Trusted credential issuers configured: $trusted.',
-                      style: Sentin8Text.bodySecondary, textAlign: TextAlign.center,
+                      style: bodySecondaryFor(context), textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: Sentin8Spacing.xl),
                     if (_error != null)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Sentin8Spacing.md),
-                        child: Text(_error!, style: Sentin8Text.body.copyWith(color: Sentin8Colors.errorCrimson),
+                        child: Text(_error!, style: bodyFor(context).copyWith(color: Sentin8Colors.errorCrimson),
                           textAlign: TextAlign.center),
                       ),
                     if (_isWaiting) ...[
                       const CircularProgressIndicator(),
                       const SizedBox(height: Sentin8Spacing.md),
                       Text('Waiting for wallet confirmation…',
-                          style: Sentin8Text.bodySecondary, textAlign: TextAlign.center),
+                          style: bodySecondaryFor(context), textAlign: TextAlign.center),
                     ] else
                       ElevatedButton.icon(
                         icon: const Icon(Icons.qr_code_scanner),

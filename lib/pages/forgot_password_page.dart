@@ -10,6 +10,7 @@
 import 'package:web/web.dart' as web;
 import 'package:flutter/material.dart';
 import '../theme.dart';
+import '../branding_provider.dart';
 import '../api.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
@@ -53,6 +54,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final branding = BrandingProvider.of(context);
     return Scaffold(
       body: GlassPanel(
         maxWidth: 440,
@@ -61,9 +63,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.lock_reset, color: Sentin8Colors.royalGold, size: 48),
+            Sentin8Logo(
+                size: 36,
+                logoUrl: branding.logoUrl,
+                logoIconUrl: branding.logoIconUrl,
+                logoUrlLight: branding.logoUrlLight,
+                logoIconUrlLight: branding.logoIconUrlLight),
             const SizedBox(height: Sentin8Spacing.lg),
-            Text('Reset Password', style: Sentin8Text.h2, textAlign: TextAlign.center),
+            Text('Reset Password', style: h2For(context), textAlign: TextAlign.center),
             const SizedBox(height: Sentin8Spacing.xl),
             if (_sent) ...[
               const SuccessBanner(message: 'If an account exists for that email, a reset link has been sent.'),
@@ -74,7 +81,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ErrorBanner(message: _error!, onDismiss: () => setState(() => _error = null)),
                 const SizedBox(height: Sentin8Spacing.md),
               ],
-              Text('Enter your email address and we\'ll send you a link to reset your password.', style: Sentin8Text.bodySecondary, textAlign: TextAlign.center),
+              Text('Enter your email address and we\'ll send you a link to reset your password.', style: bodySecondaryFor(context), textAlign: TextAlign.center),
               const SizedBox(height: Sentin8Spacing.lg),
               TextField(
                 controller: _emailCtrl,

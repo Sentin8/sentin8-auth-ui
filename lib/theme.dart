@@ -315,39 +315,47 @@ ThemeData sentin8ThemeForBranding(Branding branding) {
   return themed == null ? base : base.copyWith(textTheme: themed);
 }
 
+/// Returns the appropriate h1 style based on the current theme brightness.
+TextStyle h1For(BuildContext context) => _branded(context, Sentin8Text.h1Light, Sentin8Text.h1);
+
 /// Returns the appropriate h2 style based on the current theme brightness.
-TextStyle h2For(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.light
-      ? Sentin8Text.h2Light
-      : Sentin8Text.h2;
-}
+TextStyle h2For(BuildContext context) => _branded(context, Sentin8Text.h2Light, Sentin8Text.h2);
+
+/// Returns the appropriate h3 style based on the current theme brightness.
+TextStyle h3For(BuildContext context) => _branded(context, Sentin8Text.h3Light, Sentin8Text.h3);
 
 /// Returns the appropriate body style based on the current theme brightness.
-TextStyle bodyFor(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.light
-      ? Sentin8Text.bodyLight
-      : Sentin8Text.body;
-}
+TextStyle bodyFor(BuildContext context) => _branded(context, Sentin8Text.bodyLight, Sentin8Text.body);
 
 /// Returns the appropriate body-secondary style based on the current theme brightness.
-TextStyle bodySecondaryFor(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.light
-      ? Sentin8Text.bodySecondaryLight
-      : Sentin8Text.bodySecondary;
-}
+TextStyle bodySecondaryFor(BuildContext context) =>
+    _branded(context, Sentin8Text.bodySecondaryLight, Sentin8Text.bodySecondary);
 
 /// Returns the appropriate caption style based on the current theme brightness.
-TextStyle captionFor(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.light
-      ? Sentin8Text.captionLight
-      : Sentin8Text.caption;
-}
+TextStyle captionFor(BuildContext context) =>
+    _branded(context, Sentin8Text.captionLight, Sentin8Text.caption);
 
 /// Returns the appropriate label style based on the current theme brightness.
-TextStyle labelFor(BuildContext context) {
-  return Theme.of(context).brightness == Brightness.light
-      ? Sentin8Text.labelLight
-      : Sentin8Text.label;
+TextStyle labelFor(BuildContext context) => _branded(context, Sentin8Text.labelLight, Sentin8Text.label);
+
+/// Apply the tenant font to a palette style.
+///
+/// The compiled styles hardcode Quicksand; the tenant `fontFamily` reaches them
+/// through the [ThemeData] `textTheme` that [sentin8ThemeForBranding] builds.
+/// Picking the family off the theme (rather than re-reading branding) keeps the
+/// helpers pure and testable, and means a tenant font applies to every page -
+/// not only the ones that call `Theme.of(context).textTheme` directly.
+/// A theme that carries no explicit family (the compiled default) leaves the
+/// style's own family untouched, so Quicksand remains the fallback.
+TextStyle _branded(BuildContext context, TextStyle light, TextStyle dark) {
+  final isLight = Theme.of(context).brightness == Brightness.light;
+  final base = isLight ? light : dark;
+  final family = Theme.of(context).textTheme.bodyMedium?.fontFamily;
+  // google_fonts registers the compiled brand font as `Quicksand_regular`
+  // (and the fallback text theme may report `Quicksand`); both mean "no
+  // tenant font", so the palette style is returned untouched.
+  if (family == null || family.startsWith('Quicksand')) return base;
+  return base.copyWith(fontFamily: family);
 }
 
 /// Returns the appropriate text color based on the current theme brightness.
@@ -413,24 +421,42 @@ class GlassPanel extends StatelessWidget {
 /// For a small [size] (e.g. <= 32) only the mark is shown; for larger
 /// sizes the long logo (mark + text) is shown horizontally.
 ///
-/// If [logoIconUrl] is provided (from tenant branding), renders the tenant
-/// logo icon image instead of the default Sentin8 SVG.
-/// If [logoUrl] is provided (but no icon), renders the tenant logo image.
+/// Tenant resolution order, per current theme brightness:
+/// - light theme: [logoIconUrlLight] -> [logoUrlLight], then the dark pair;
+/// - dark theme: [logoIconUrl] -> [logoUrl].
+/// Falling back to the bundled SVG when nothing is configured. The light
+/// variant exists because a dark wordmark disappears on a light card.
 class Sentin8Logo extends StatelessWidget {
   final double size;
   final String? logoUrl;
   final String? logoIconUrl;
-  const Sentin8Logo({super.key, this.size = 32, this.logoUrl, this.logoIconUrl});
+  final String? logoUrlLight;
+  final String? logoIconUrlLight;
+
+  const Sentin8Logo({
+    super.key,
+    this.size = 32,
+    this.logoUrl,
+    this.logoIconUrl,
+    this.logoUrlLight,
+    this.logoIconUrlLight,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    // Light theme prefers its own assets, falling through to the dark pair.
+    final icon = isLight
+        ? (logoIconUrlLight ?? logoIconUrl)
+        : logoIconUrl;
+    final logo = isLight ? (logoUrlLight ?? logoUrl) : logoUrl;
     // Prefer the logo icon (small mark) when available.
-    if (logoIconUrl != null && logoIconUrl!.isNotEmpty) {
-      return _networkImage(logoIconUrl!, fallback: logoUrl);
+    if (icon != null && icon.isNotEmpty) {
+      return _networkImage(icon, fallback: logo);
     }
     // Fall back to full logo URL if provided.
-    if (logoUrl != null && logoUrl!.isNotEmpty) {
-      return _networkImage(logoUrl!, fallback: null);
+    if (logo != null && logo.isNotEmpty) {
+      return _networkImage(logo, fallback: null);
     }
     return _defaultLogo(size);
   }
@@ -482,6 +508,61 @@ class Sentin8Logo extends StatelessWidget {
       height: size,
     );
   }
+}
+
+/// Injects the tenant `customCss` into the hosted document.
+///
+/// The CSS lands in a single same-origin `<style id="sentin8-tenant-css">`
+/// element (created on first use, replaced on change) so tenant rules reach
+/// the Flutter host document - scrollbars, focus rings, preloaded `@font-face`
+/// declarations - without a network dependency. The browser's CSP still
+/// applies: an `@import` or off-origin `url()` a tenant writes is governed by
+/// the same policy as the rest of the document (see `DESIGN.md` §5).
+///
+/// Writes nothing when [css] is empty, and removes a previously injected
+/// element so clearing the tenant field takes effect without a reload.
+class TenantCssInjector extends StatefulWidget {
+  /// The tenant custom-CSS string (may be empty).
+  final String css;
+
+  const TenantCssInjector({super.key, required this.css});
+
+  @override
+  State<TenantCssInjector> createState() => _TenantCssInjectorState();
+}
+
+class _TenantCssInjectorState extends State<TenantCssInjector> {
+  static const _elementId = 'sentin8-tenant-css';
+
+  @override
+  void initState() {
+    super.initState();
+    _apply();
+  }
+
+  @override
+  void didUpdateWidget(covariant TenantCssInjector oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.css != widget.css) _apply();
+  }
+
+  void _apply() {
+    final existing = web.document.getElementById(_elementId);
+    if (widget.css.trim().isEmpty) {
+      existing?.remove();
+      return;
+    }
+    final style = (existing as web.HTMLStyleElement?) ??
+        (web.document.createElement('style') as web.HTMLStyleElement);
+    style.id = _elementId;
+    style.textContent = widget.css;
+    if (existing == null) {
+      web.document.head?.append(style);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// The REQUESTING client's identity strip (RFC 7591 §2.1 - CONFFIX-1):
@@ -561,8 +642,7 @@ class ClientIdentityStrip extends StatelessWidget {
 }
 
 /// Hosted-UI footer - the legal links ("Privacy Policy" and
-/// "Terms of Service") above the "Powered by Sentin8" lockup.
-///
+/// "Terms of Service") above the "Powered by Sentin8" lockup.///
 /// The link URLs are tenant branding (`privacy_url` / `terms_url`) with
 /// the platform defaults (sentin8.dev legal pages) when the tenant set
 /// none - the footer always shows both links. Links open in a new tab
