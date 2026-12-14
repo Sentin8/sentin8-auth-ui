@@ -89,12 +89,17 @@ class _AuthApp extends StatelessWidget {
       initialRoute: initialRoute,
       onGenerateRoute: _generateRoute,
       // Apply the tenant's custom CSS to the host document once branding
-      // arrives; clearing the field removes the injected element.
-      builder: (context, child) => Stack(
-        children: [
-          if (child != null) child,
-          TenantCssInjector(css: branding.customCss),
-        ],
+      // arrives; clearing the field removes the injected element. The tenant
+      // typeface loads through BrandingFontScope, which re-supplies the theme
+      // once the face is registered with the engine.
+      builder: (context, child) => BrandingFontScope(
+        branding: branding,
+        child: Stack(
+          children: [
+            if (child != null) child,
+            TenantCssInjector(css: branding.customCss),
+          ],
+        ),
       ),
     );
   }

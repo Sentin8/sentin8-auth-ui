@@ -5,7 +5,11 @@
 
 // Sentin8 Auth UI - Design system theme.
 // Implements the design system defined in design/sentin8-design-system.md.
+import 'dart:js_interop';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:web/web.dart' as web;
@@ -311,8 +315,133 @@ ThemeData sentin8ThemeForBranding(Branding branding) {
       ? sentin8LightTheme(primary: primary, accent: accent)
       : sentin8Theme(primary: primary, accent: accent);
   if (!branding.hasFontFamily) return base;
+  // A tenant that serves its own face has already registered it with the
+  // engine (BrandingFontScope + FontLoader), so the family is applied
+  // directly. Going through google_fonts here would try to download a face
+  // the platform CSP forbids and that the tenant never asked Google for.
+  if (branding.hasFontUrl) {
+    return base.copyWith(
+      textTheme: base.textTheme.apply(fontFamily: branding.fontFamily.trim()),
+    );
+  }
   final themed = sentin8TextThemeForFont(branding.fontFamily, base.textTheme);
   return themed == null ? base : base.copyWith(textTheme: themed);
+}
+
+/// Loads the tenant's brand typeface and makes it available to the theme.
+///
+/// The face is fetched from `/v1/branding/font` - same origin, so the platform
+/// CSP (`font-src 'self'`) admits it and the browser never talks to the
+/// tenant's own host. The served family name is the tenant's `fontFamily`
+/// branding value, so the compiled styles resolve to it without knowing where
+/// the bytes came from.
+///
+/// Fails soft in every direction: no `font_url`, an unreachable fetch, or an
+/// undecodable file all leave the compiled face in place and the UI renders.
+class BrandingFontScope extends StatefulWidget {
+  /// The tenant branding to apply (read from [BrandingProvider]).
+  final Branding branding;
+
+  /// The app subtree that should see the loaded face.
+  final Widget child;
+
+  const BrandingFontScope({
+    super.key,
+    required this.branding,
+    required this.child,
+  });
+
+  @override
+  State<BrandingFontScope> createState() => _BrandingFontScopeState();
+}
+
+class _BrandingFontScopeState extends State<BrandingFontScope> {
+  /// The URL the loaded bytes came from, so a branding change re-fetches and
+  /// a rebuild with identical branding does not.
+  String? _loadedFrom;
+
+  /// True once the face for [_loadedFrom] is registered with the engine.
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant BrandingFontScope oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.branding.fontUrl != widget.branding.fontUrl) _load();
+  }
+
+  Future<void> _load() async {
+    final url = widget.branding.fontUrl.trim();
+    final family = widget.branding.fontFamily.trim();
+
+    // Nothing to load, or nothing to name it: keep the compiled face. Clearing
+    // either field takes effect without a reload.
+    if (url.isEmpty || family.isEmpty) {
+      setState(() {
+        _loadedFrom = null;
+        _ready = false;
+      });
+      return;
+    }
+
+    try {
+      final response = await web.window.fetch(
+        '/v1/branding/font'.toJS,
+        web.RequestInit(method: 'GET', credentials: 'include'),
+      ).toDart;
+      if (response.status != 200) return;
+      final buffer = (await response.arrayBuffer().toDart).toDart;
+      final bytes = buffer.asUint8List();
+      if (bytes.isEmpty) return;
+
+      final loader = FontLoader(family)
+        ..addFont(Future.value(ByteData.sublistView(bytes)));
+      await loader.load();
+
+      if (!mounted) return;
+      setState(() {
+        _loadedFrom = url;
+        _ready = true;
+      });
+    } catch (_) {
+      // Graceful degradation: an unloadable font never blocks sign-in.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The theme is rebuilt with the tenant family only once the bytes are
+    // registered, so no glyph is ever requested for a face the engine does not
+    // hold (a missing face would render in the fallback and never repaint).
+    final effective = _ready && _loadedFrom == widget.branding.fontUrl.trim()
+        ? widget.branding
+        : widget.branding.copyWith(fontFamily: '');
+    return _BrandedTheme(
+      branding: effective,
+      child: widget.child,
+    );
+  }
+}
+
+/// Rebuilds the app's theme from the given branding.
+class _BrandedTheme extends StatelessWidget {
+  final Branding branding;
+  final Widget child;
+
+  const _BrandedTheme({required this.branding, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: sentin8ThemeForBranding(branding),
+      child: child,
+    );
+  }
 }
 
 /// Returns the appropriate h1 style based on the current theme brightness.

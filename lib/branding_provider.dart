@@ -26,6 +26,10 @@ class Branding {
   final String primaryColor;
   final String accentColor;
   final String fontFamily;
+  /// The tenant's brand typeface file. Never loaded directly: the browser
+  /// fetches it from `/v1/branding/font` (same origin, so the platform CSP
+  /// `font-src 'self'` admits it).
+  final String fontUrl;
   final String themeMode;
   final String customCss;
   final String signInText;
@@ -41,6 +45,7 @@ class Branding {
     this.primaryColor = '',
     this.accentColor = '',
     this.fontFamily = '',
+    this.fontUrl = '',
     this.themeMode = '',
     this.customCss = '',
     this.signInText = '',
@@ -58,6 +63,8 @@ class Branding {
   bool get hasPrimaryColor => primaryColor.isNotEmpty;
   bool get hasAccentColor => accentColor.isNotEmpty;
   bool get hasFontFamily => fontFamily.isNotEmpty;
+  /// True when the tenant serves a brand typeface file.
+  bool get hasFontUrl => fontUrl.isNotEmpty;
   bool get hasThemeMode => themeMode.isNotEmpty;
   bool get hasSignInText => signInText.isNotEmpty;
   bool get hasOrganizationName => organizationName.isNotEmpty;
@@ -67,6 +74,28 @@ class Branding {
   bool get hasTermsUrl => termsUrl.isNotEmpty;
   bool get isLightTheme => themeMode == 'light';
   bool get isDarkTheme => themeMode == 'dark';
+
+  /// A copy with selected fields replaced.
+  ///
+  /// The font scope clears the family while the face it names is still being
+  /// registered with the engine, so the theme never asks for a family the
+  /// engine does not hold yet.
+  Branding copyWith({String? fontFamily}) => Branding(
+        logoUrl: logoUrl,
+        logoIconUrl: logoIconUrl,
+        logoUrlLight: logoUrlLight,
+        logoIconUrlLight: logoIconUrlLight,
+        primaryColor: primaryColor,
+        accentColor: accentColor,
+        fontFamily: fontFamily ?? this.fontFamily,
+        fontUrl: fontUrl,
+        themeMode: themeMode,
+        customCss: customCss,
+        signInText: signInText,
+        organizationName: organizationName,
+        privacyUrl: privacyUrl,
+        termsUrl: termsUrl,
+      );
 
   /// Parse the primary color hex string to a Color, falling back to gold.
   Color get primaryColorValue => _parseColor(primaryColor);
@@ -107,6 +136,7 @@ class BrandingProvider extends InheritedWidget {
       branding.primaryColor != oldWidget.branding.primaryColor ||
       branding.accentColor != oldWidget.branding.accentColor ||
       branding.fontFamily != oldWidget.branding.fontFamily ||
+      branding.fontUrl != oldWidget.branding.fontUrl ||
       branding.themeMode != oldWidget.branding.themeMode ||
       branding.signInText != oldWidget.branding.signInText ||
       branding.organizationName != oldWidget.branding.organizationName ||
@@ -168,6 +198,7 @@ class _BrandingScopeState extends State<BrandingScope> {
           primaryColor: data['primary_color'] as String? ?? '',
           accentColor: data['accent_color'] as String? ?? '',
           fontFamily: data['font_family'] as String? ?? '',
+          fontUrl: data['font_url'] as String? ?? '',
           themeMode: data['theme_mode'] as String? ?? '',
           customCss: data['custom_css'] as String? ?? '',
           signInText: data['sign_in_text'] as String? ?? '',
