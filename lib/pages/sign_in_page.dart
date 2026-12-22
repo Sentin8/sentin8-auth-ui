@@ -443,243 +443,253 @@ class _SignInPageState extends State<SignInPage> {
             ? 'Sign in to ${branding.organizationName}'
             : 'Sign In';
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GlassPanel(
-              maxWidth: 440,
-              padding: const EdgeInsets.all(Sentin8Spacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Sentin8Logo(
-                      size: 36,
-                      logoUrl: branding.logoUrl,
-                      logoIconUrl: branding.logoIconUrl,
-                      logoUrlLight: branding.logoUrlLight,
-                      logoIconUrlLight: branding.logoIconUrlLight),
-                  if (_clientDisplay != null) ...[
-                    const SizedBox(height: Sentin8Spacing.md),
-                    ClientIdentityStrip(display: _clientDisplay!),
-                  ],
-                  const SizedBox(height: Sentin8Spacing.lg),
-                  Text(
-                    heading,
-                    style: h2For(context),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: Sentin8Spacing.xl),
-                  if (_error != null) ...[
-                    ErrorBanner(
-                        message: _error!,
-                        onDismiss: () => setState(() => _error = null)),
-                    const SizedBox(height: Sentin8Spacing.md),
-                  ],
-                  if (_identify == null) ...[
-                    // Step 1 - the identifier step.
-                    TextField(
-                      controller: _emailCtrl,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.email_outlined,
-                              color: iconMutedFor(context))),
-                      style: TextStyle(color: textPrimaryFor(context)),
-                      onSubmitted: (_) => _submitIdentify(),
-                    ),
-                    const SizedBox(height: Sentin8Spacing.lg),
-                    FilledButton(
-                      onPressed: _isLoading ? null : _submitIdentify,
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Sentin8Colors.obsidianBlack))
-                          : const Text('Continue'),
-                    ),
-                    const SizedBox(height: Sentin8Spacing.lg),
-                    // Sign up link
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text("Don't have an account? ",
-                              overflow: TextOverflow.ellipsis,
-                              style: bodySecondaryFor(context)),
-                        ),
-                        TextButton(
-                          onPressed: () => _navigateTo('/sign-up'
-                              '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
-                              '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
-                              '${widget.state != null ? '&state=${widget.state}' : ''}'
-                              '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
-                              '&code_challenge_method=S256'
-                              '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
-                          child: const Text('Sign up'),
-                        ),
+      // The scroll view gives its child unbounded height, so the
+      // centring Column would have no free space to distribute and the
+      // panel would anchor to the top. A floor of the viewport height
+      // restores that free space while the form can still scroll on a
+      // short screen.
+      body: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GlassPanel(
+                  maxWidth: 440,
+                  padding: const EdgeInsets.all(Sentin8Spacing.xl),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Sentin8Logo(
+                          size: 36,
+                          logoUrl: branding.logoUrl,
+                          logoIconUrl: branding.logoIconUrl,
+                          logoUrlLight: branding.logoUrlLight,
+                          logoIconUrlLight: branding.logoIconUrlLight),
+                      if (_clientDisplay != null) ...[
+                        const SizedBox(height: Sentin8Spacing.md),
+                        ClientIdentityStrip(display: _clientDisplay!),
                       ],
-                    ),
-                  ] else ...[
-                    // Step 2 - the credential step. The email chip shows
-                    // the identified address with an edit affordance back
-                    // to step 1 (the OAuth context is untouched).
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: Sentin8Spacing.md,
-                          vertical: Sentin8Spacing.sm),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).brightness == Brightness.light
-                            ? Colors.black.withValues(alpha: 0.04)
-                            : Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(Sentin8Radii.medium),
-                        border: Border.all(
-                            color: Theme.of(context).dividerColor),
+                      const SizedBox(height: Sentin8Spacing.lg),
+                      Text(
+                        heading,
+                        style: h2For(context),
+                        textAlign: TextAlign.center,
                       ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.email_outlined,
-                              size: 18, color: iconMutedFor(context)),
-                          const SizedBox(width: Sentin8Spacing.sm),
-                          Expanded(
-                            child: Text(
-                              _emailCtrl.text,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                  color: textPrimaryFor(context), fontSize: 14),
+                      const SizedBox(height: Sentin8Spacing.xl),
+                      if (_error != null) ...[
+                        ErrorBanner(
+                            message: _error!,
+                            onDismiss: () => setState(() => _error = null)),
+                        const SizedBox(height: Sentin8Spacing.md),
+                      ],
+                      if (_identify == null) ...[
+                        // Step 1 - the identifier step.
+                        TextField(
+                          controller: _emailCtrl,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: InputDecoration(
+                              labelText: 'Email',
+                              prefixIcon: Icon(Icons.email_outlined,
+                                  color: iconMutedFor(context))),
+                          style: TextStyle(color: textPrimaryFor(context)),
+                          onSubmitted: (_) => _submitIdentify(),
+                        ),
+                        const SizedBox(height: Sentin8Spacing.lg),
+                        FilledButton(
+                          onPressed: _isLoading ? null : _submitIdentify,
+                          child: _isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Sentin8Colors.obsidianBlack))
+                              : const Text('Continue'),
+                        ),
+                        const SizedBox(height: Sentin8Spacing.lg),
+                        // Sign up link
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text("Don't have an account? ",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodySecondaryFor(context)),
+                            ),
+                            TextButton(
+                              onPressed: () => _navigateTo('/sign-up'
+                                  '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
+                                  '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
+                                  '${widget.state != null ? '&state=${widget.state}' : ''}'
+                                  '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
+                                  '&code_challenge_method=S256'
+                                  '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
+                              child: const Text('Sign up'),
+                            ),
+                          ],
+                        ),
+                      ] else ...[
+                        // Step 2 - the credential step. The email chip shows
+                        // the identified address with an edit affordance back
+                        // to step 1 (the OAuth context is untouched).
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: Sentin8Spacing.md,
+                              vertical: Sentin8Spacing.sm),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).brightness == Brightness.light
+                                ? Colors.black.withValues(alpha: 0.04)
+                                : Colors.white.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(Sentin8Radii.medium),
+                            border: Border.all(
+                                color: Theme.of(context).dividerColor),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(Icons.email_outlined,
+                                  size: 18, color: iconMutedFor(context)),
+                              const SizedBox(width: Sentin8Spacing.sm),
+                              Expanded(
+                                child: Text(
+                                  _emailCtrl.text,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: textPrimaryFor(context), fontSize: 14),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'Change email',
+                                icon: Icon(Icons.edit_outlined,
+                                    size: 18, color: iconMutedFor(context)),
+                                onPressed: _backToEmail,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (_identify!.mfaRequired) ...[
+                          const SizedBox(height: Sentin8Spacing.sm),
+                          Text(
+                            'This account requires a verification code after the password.',
+                            textAlign: TextAlign.center,
+                            style: captionFor(context),
+                          ),
+                        ],
+                        const SizedBox(height: Sentin8Spacing.md),
+                        // Password field
+                        TextField(
+                          controller: _passwordCtrl,
+                          focusNode: _passwordFocus,
+                          obscureText: _obscurePassword,
+                          autofocus: true,
+                          autofillHints: const [AutofillHints.password],
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: Icon(Icons.lock_outline,
+                                color: iconMutedFor(context)),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                  color: iconMutedFor(context)),
+                              onPressed: () => setState(
+                                  () => _obscurePassword = !_obscurePassword),
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'Change email',
-                            icon: Icon(Icons.edit_outlined,
-                                size: 18, color: iconMutedFor(context)),
-                            onPressed: _backToEmail,
+                          style: TextStyle(color: textPrimaryFor(context)),
+                          onSubmitted: (_) => _signIn(),
+                        ),
+                        const SizedBox(height: Sentin8Spacing.sm),
+                        // Forgot password link
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => _navigateTo('/forgot-password'),
+                            child: const Text('Forgot password?',
+                                style: TextStyle(fontSize: 13)),
+                          ),
+                        ),
+                        const SizedBox(height: Sentin8Spacing.md),
+                        // Sign in button (the password submit)
+                        FilledButton(
+                          onPressed: _isLoading ? null : _signIn,
+                          child: _isLoading
+                              ? const SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Sentin8Colors.obsidianBlack))
+                              : const Text('Sign in'),
+                        ),
+                        if (_identify!.hasPasskey) ...[
+                          const SizedBox(height: Sentin8Spacing.lg),
+                          // Divider + the passkey option the identify answer
+                          // offered (the account has an active WebAuthn factor).
+                          Row(
+                            children: [
+                              Expanded(
+                                  child:
+                                      Divider(color: Theme.of(context).dividerColor)),
+                              Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: Sentin8Spacing.md),
+                                  child: Text('or',
+                                      style: captionFor(context))),
+                              Expanded(
+                                  child:
+                                      Divider(color: Theme.of(context).dividerColor)),
+                            ],
+                          ),
+                          const SizedBox(height: Sentin8Spacing.md),
+                          OutlinedButton.icon(
+                            onPressed: _passkeyBusy ? null : _passkeySignIn,
+                            icon: _passkeyBusy
+                                ? const SizedBox(
+                                    height: 16,
+                                    width: 16,
+                                    child: CircularProgressIndicator(strokeWidth: 2))
+                                : const Icon(Icons.fingerprint,
+                                    color: Sentin8Colors.softGold),
+                            label: const Text('Sign in with passkey'),
                           ),
                         ],
-                      ),
-                    ),
-                    if (_identify!.mfaRequired) ...[
-                      const SizedBox(height: Sentin8Spacing.sm),
-                      Text(
-                        'This account requires a verification code after the password.',
-                        textAlign: TextAlign.center,
-                        style: captionFor(context),
-                      ),
-                    ],
-                    const SizedBox(height: Sentin8Spacing.md),
-                    // Password field
-                    TextField(
-                      controller: _passwordCtrl,
-                      focusNode: _passwordFocus,
-                      obscureText: _obscurePassword,
-                      autofocus: true,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: 'Password',
-                        prefixIcon: Icon(Icons.lock_outline,
-                            color: iconMutedFor(context)),
-                        suffixIcon: IconButton(
-                          icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: iconMutedFor(context)),
-                          onPressed: () => setState(
-                              () => _obscurePassword = !_obscurePassword),
-                        ),
-                      ),
-                      style: TextStyle(color: textPrimaryFor(context)),
-                      onSubmitted: (_) => _signIn(),
-                    ),
-                    const SizedBox(height: Sentin8Spacing.sm),
-                    // Forgot password link
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => _navigateTo('/forgot-password'),
-                        child: const Text('Forgot password?',
-                            style: TextStyle(fontSize: 13)),
-                      ),
-                    ),
-                    const SizedBox(height: Sentin8Spacing.md),
-                    // Sign in button (the password submit)
-                    FilledButton(
-                      onPressed: _isLoading ? null : _signIn,
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Sentin8Colors.obsidianBlack))
-                          : const Text('Sign in'),
-                    ),
-                    if (_identify!.hasPasskey) ...[
-                      const SizedBox(height: Sentin8Spacing.lg),
-                      // Divider + the passkey option the identify answer
-                      // offered (the account has an active WebAuthn factor).
-                      Row(
-                        children: [
-                          Expanded(
-                              child:
-                                  Divider(color: Theme.of(context).dividerColor)),
-                          Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: Sentin8Spacing.md),
-                              child: Text('or',
-                                  style: captionFor(context))),
-                          Expanded(
-                              child:
-                                  Divider(color: Theme.of(context).dividerColor)),
-                        ],
-                      ),
-                      const SizedBox(height: Sentin8Spacing.md),
-                      OutlinedButton.icon(
-                        onPressed: _passkeyBusy ? null : _passkeySignIn,
-                        icon: _passkeyBusy
-                            ? const SizedBox(
-                                height: 16,
-                                width: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2))
-                            : const Icon(Icons.fingerprint,
-                                color: Sentin8Colors.softGold),
-                        label: const Text('Sign in with passkey'),
-                      ),
-                    ],
-                    const SizedBox(height: Sentin8Spacing.lg),
-                    // Sign up link - step 2 keeps it visible too
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text("Don't have an account? ",
-                              overflow: TextOverflow.ellipsis,
-                              style: bodySecondaryFor(context)),
-                        ),
-                        TextButton(
-                          onPressed: () => _navigateTo('/sign-up'
-                              '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
-                              '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
-                              '${widget.state != null ? '&state=${widget.state}' : ''}'
-                              '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
-                              '&code_challenge_method=S256'
-                              '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
-                          child: const Text('Sign up'),
+                        const SizedBox(height: Sentin8Spacing.lg),
+                        // Sign up link - step 2 keeps it visible too
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Flexible(
+                              child: Text("Don't have an account? ",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: bodySecondaryFor(context)),
+                            ),
+                            TextButton(
+                              onPressed: () => _navigateTo('/sign-up'
+                                  '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
+                                  '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
+                                  '${widget.state != null ? '&state=${widget.state}' : ''}'
+                                  '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
+                                  '&code_challenge_method=S256'
+                                  '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
+                              child: const Text('Sign up'),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
-                ],
-              ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: Sentin8Spacing.xs),
+                // Legal links + Powered by Sentin8 - outside the form panel
+                const AuthUiFooter(),
+              ],
             ),
-            const SizedBox(height: Sentin8Spacing.xs),
-            // Legal links + Powered by Sentin8 - outside the form panel
-            const AuthUiFooter(),
-          ],
+          ),
         ),
       ),
     );

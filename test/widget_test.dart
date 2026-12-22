@@ -54,4 +54,46 @@ void main() {
     const AuthApp();
     expect(true, isTrue);
   });
+
+  testWidgets('Sign In panel is vertically centred in the viewport', (
+    WidgetTester tester,
+  ) async {
+    // A phone-height viewport: the form is much shorter than the screen, so
+    // the panel must sit in the middle, not anchor to the top. The scroll view
+    // gives its child unbounded height unless that child has a floor of the
+    // viewport height, and a centring Column with no free space collapses to
+    // the top.
+    tester.view.physicalSize = const Size(420 * 3, 900 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sentin8Theme(),
+        home: BrandingProvider(
+          branding: const Branding(),
+          child: const SignInPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final panel = find.byType(GlassPanel);
+    expect(panel, findsOneWidget);
+
+    final viewportCentreY =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio / 2;
+    final panelCentreY = tester.getCenter(panel).dy;
+    // The footer sits under the panel inside the centred column, so the panel
+    // centre is a little above the viewport centre - but not a few hundred
+    // pixels above it, which is what a top-anchored panel gives.
+    expect(
+      (panelCentreY - viewportCentreY).abs(),
+      lessThan(100),
+      reason:
+          'the sign-in panel must sit in the vertical middle of the viewport '
+          '(panel y=$panelCentreY, viewport centre y=$viewportCentreY)',
+    );
+  });
 }
