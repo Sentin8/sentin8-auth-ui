@@ -85,15 +85,35 @@ void main() {
     final viewportCentreY =
         tester.view.physicalSize.height / tester.view.devicePixelRatio / 2;
     final panelCentreY = tester.getCenter(panel).dy;
-    // The footer sits under the panel inside the centred column, so the panel
-    // centre is a little above the viewport centre - but not a few hundred
-    // pixels above it, which is what a top-anchored panel gives.
+    // The card is centred in the viewport; the footer is pinned to the bottom
+    // and does not take part in that centring.
     expect(
       (panelCentreY - viewportCentreY).abs(),
-      lessThan(100),
+      lessThan(4),
       reason:
           'the sign-in panel must sit in the vertical middle of the viewport '
           '(panel y=$panelCentreY, viewport centre y=$viewportCentreY)',
     );
+  });
+
+  testWidgets('Sign In strip shows the app host, not the instance id', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sentin8Theme(),
+        home: BrandingProvider(
+          branding: const Branding(),
+          child: const SignInPage(
+            redirectUri: 'https://bff.app.demo.loon8.com/auth/callback',
+            clientId: 'some-client-id',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('app.demo.loon8.com'), findsOneWidget);
+    expect(find.textContaining('app-instance-'), findsNothing);
   });
 }

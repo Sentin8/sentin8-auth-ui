@@ -703,7 +703,13 @@ class ClientIdentityStrip extends StatelessWidget {
   /// The client's DCR display metadata (from /v1/auth/client/display).
   final ClientDisplay display;
 
-  const ClientIdentityStrip({super.key, required this.display});
+  /// Optional label replacing [ClientDisplay.clientName] - the sign-in page
+  /// passes the app's host (from the authorize request's `redirect_uri`) so
+  /// the End-User sees the app address, not the DCR's generated
+  /// `app-instance-<uuid>` name.
+  final String label;
+
+  const ClientIdentityStrip({super.key, required this.display, this.label = ''});
 
   void _open(String url) {
     web.window.open(url, '_blank');
@@ -726,11 +732,12 @@ class ClientIdentityStrip extends StatelessWidget {
         ),
       ));
     }
-    if (display.clientName.isNotEmpty) {
+    final name = label.isNotEmpty ? label : display.clientName;
+    if (name.isNotEmpty) {
       children.add(Padding(
         padding: const EdgeInsets.only(left: 8),
         child: Text(
-          display.clientName,
+          name,
           style: GoogleFonts.quicksand(
             fontSize: 13,
             fontWeight: FontWeight.w600,
