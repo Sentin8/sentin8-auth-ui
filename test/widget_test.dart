@@ -116,4 +116,44 @@ void main() {
     expect(find.text('app.demo.loon8.com'), findsOneWidget);
     expect(find.textContaining('app-instance-'), findsNothing);
   });
+
+  testWidgets('Sign In footer sits directly under the dialog, not at the page bottom', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(420 * 3, 900 * 3);
+    tester.view.devicePixelRatio = 3.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sentin8Theme(),
+        home: BrandingProvider(
+          branding: const Branding(),
+          child: const SignInPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final panel = tester.getRect(find.byType(GlassPanel));
+    // The visible footer is the last AuthUiFooter in the tree (the hidden
+    // mirror copy for centring sits above the dialog).
+    final footers = find.byType(AuthUiFooter);
+    expect(footers, findsWidgets);
+    final footer = tester.getRect(footers.last);
+    final viewportHeight =
+        tester.view.physicalSize.height / tester.view.devicePixelRatio;
+
+    expect(
+      footer.top - panel.bottom,
+      lessThan(32),
+      reason: 'the footer must sit directly under the dialog',
+    );
+    expect(
+      viewportHeight - footer.bottom,
+      greaterThan(100),
+      reason: 'the footer must not be pinned to the bottom of the page',
+    );
+  });
 }
