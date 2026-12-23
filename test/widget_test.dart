@@ -21,7 +21,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sentin8_auth_ui/main.dart';
 import 'package:sentin8_auth_ui/branding_provider.dart';
 import 'package:sentin8_auth_ui/theme.dart';
+import 'package:sentin8_auth_ui/api.dart';
 import 'package:sentin8_auth_ui/pages/sign_in_page.dart';
+import 'package:sentin8_auth_ui/pages/sign_up_page.dart';
 
 void main() {
   // Theme styles resolve Quicksand via google_fonts at first use; without
@@ -29,6 +31,59 @@ void main() {
   // every pump throws uncaught async errors.
   setUpAll(() {
     GoogleFonts.config.allowRuntimeFetching = false;
+  });
+
+  test('ClientDisplay parses the signup policy (absent = allowed)', () {
+    expect(ClientDisplay.fromJson(const {}).allowSignup, isTrue);
+    expect(
+      ClientDisplay.fromJson(const {'allow_signup': false}).allowSignup,
+      isFalse,
+    );
+    expect(
+      ClientDisplay.fromJson(const {'allow_signup': true}).allowSignup,
+      isTrue,
+    );
+  });
+
+  testWidgets('Sign In page offers Sign up when no client policy is known', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sentin8Theme(),
+        home: BrandingProvider(
+          branding: const Branding(),
+          child: const SignInPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sign up'), findsOneWidget);
+  });
+
+  testWidgets('Sign Up page shows the form when no client policy is known', (
+    WidgetTester tester,
+  ) async {
+    // Phone-shaped surface: the sign-up card is taller than the default
+    // 800x600 harness viewport.
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: sentin8Theme(),
+        home: BrandingProvider(
+          branding: const Branding(),
+          child: const SignUpPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create Account'), findsOneWidget);
+    expect(find.text('Sign-up is not available'), findsNothing);
   });
 
   testWidgets('Sign In page renders its heading and inputs', (

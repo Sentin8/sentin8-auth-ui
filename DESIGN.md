@@ -277,7 +277,7 @@ session token id is known; GETs do not):
 | Endpoint | Use | Auth |
 |---|---|---|
 | `POST /v1/sign-in` {email, password} | credential sign-in; response `ok` (token, cookie) or `needs_mfa` (pending_token_id, factor_id) | anonymous → cookie session |
-| `POST /v1/sign-up` {email, password, first_name?, last_name?} | registration | anonymous |
+| `POST /v1/sign-up` {email, password, first_name?, last_name?, client_id?} | registration; `client_id` names the requesting app so its `allow_signup` policy is enforced (403 when the app admits no self-registration) | anonymous |
 | `GET /v1/session` | session probe (device, assisted, wallet polling) | cookie |
 | `POST /v1/mfa/verify` {code, pending_token_id} | TOTP step (sign-in activation; consumes the pending challenge and activates the session) | pending session token |
 | `POST /v1/password/reset-request` {email} | reset email send | anonymous (always-success response) |
@@ -289,7 +289,7 @@ session token id is known; GETs do not):
 | `GET /v1/ciba/assisted/{auth_req_id}` / `POST .../complete` | Assisted Login read/confirm | cookie+CSRF |
 | `GET /v1/auth/wallet/metadata` | trusted issuer info for wallet UI | anonymous |
 | `GET /v1/branding?client_id=[&origin=]` | tenant + requesting-app merged branding (org → env → app) | cookie, credentials include |
-| `GET /v1/auth/client/display?client_id=` | the REQUESTING client's DCR display fields (RFC 7591 §2.1 - logo/policy/TOS rendering on the sign-in page) | anonymous (pre-session surface) |
+| `GET /v1/auth/client/display?client_id=` | the REQUESTING client's DCR display fields (RFC 7591 §2.1 - logo/policy/TOS rendering on the sign-in page, plus `allow_signup` which hides the Sign up link and sign-up form for an employee app) | anonymous (pre-session surface) |
 | `POST /v1/sign-in/identify` | step 1: email → continuation token + method hints (identifier-first) | anonymous, bot-gated |
 | `POST /v1/passkey/sign-in/begin` + `/finish` | step 2 passkey factor: assertion ceremony → active session | continuation token; WebAuthn userVerification=required |
 
@@ -396,7 +396,11 @@ flowchart TD
    authorization to a fresh `/oauth/authorize` rather than fabricating a
    code-grant completion client-side.
 6. Enumeration is never leaked (reset requests report unconditional success).
-7. No `unsafe` Dart interop beyond documented `package:web` bindings; the
+7. A client that does not admit sign-up (`allow_signup = false` in its
+   display metadata) renders no Sign up link and no sign-up form; a direct
+   `/sign-up` visit answers with the unavailable notice. The server enforces
+   the same policy, so the hidden link is never the only guard.
+8. No `unsafe` Dart interop beyond documented `package:web` bindings; the
    WebAuthn interop pages (unrouted) use plain JS interop without unsafe
    casts, with base64url helpers implemented in Dart.
 

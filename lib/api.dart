@@ -166,7 +166,12 @@ class AuthApi {
   }
 
   /// Sign up a new customer.
-  Future<SignUpResponse> signUp(String email, String password, {String? firstName, String? lastName}) async {
+  ///
+  /// [clientId] is the OAuth client the hosted UI is signing up for (the
+  /// authorize request's `client_id`). The server enforces that client's
+  /// signup policy; an employee-app client refuses the registration.
+  Future<SignUpResponse> signUp(String email, String password,
+      {String? firstName, String? lastName, String? clientId}) async {
     AuthUiMetrics().recordSignUpAttempt();
     final sw = Stopwatch()..start();
     final res = await _client.post(
@@ -177,6 +182,7 @@ class AuthApi {
         'password': password,
         if (firstName != null) 'first_name': firstName,
         if (lastName != null) 'last_name': lastName,
+        if (clientId != null && clientId.isNotEmpty) 'client_id': clientId,
       }),
     );
     sw.stop();
@@ -644,12 +650,18 @@ class ClientDisplay {
   final String policyUri;
   final String tosUri;
 
+  /// Whether this client's users may self-register. False is the
+  /// employee-app posture: the hosted UI renders no Sign up link. Absent
+  /// (unknown client) = true, so the default never hides a real door.
+  final bool allowSignup;
+
   const ClientDisplay({
     this.clientName = '',
     this.logoUri = '',
     this.clientUri = '',
     this.policyUri = '',
     this.tosUri = '',
+    this.allowSignup = true,
   });
 
   bool get hasAny =>
@@ -664,5 +676,6 @@ class ClientDisplay {
         clientUri: json['client_uri'] as String? ?? '',
         policyUri: json['policy_uri'] as String? ?? '',
         tosUri: json['tos_uri'] as String? ?? '',
+        allowSignup: json['allow_signup'] as bool? ?? true,
       );
 }

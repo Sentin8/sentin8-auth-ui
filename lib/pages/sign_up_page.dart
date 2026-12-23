@@ -44,9 +44,33 @@ class _SignUpPageState extends State<SignUpPage> {
   bool _acceptTerms = false;
   String? _error;
 
+  // Whether the requesting client admits public sign-up. False is the
+  // employee-app posture: the form is refused rather than shown, and the
+  // server refuses the POST too.
+  bool _allowSignup = true;
+  bool _policyLoaded = false;
+
   @override
   void initState() {
     super.initState();
+    // Resolve the requesting client's signup policy (the same display
+    // lookup the sign-in page uses) so a direct visit to /sign-up for an
+    // employee-app client is refused instead of rendering a form the
+    // server will reject.
+    final cid = widget.clientId;
+    if (cid != null && cid.isNotEmpty) {
+      AuthApi(baseUrl: web.window.location.origin).getClientDisplay(cid).then((display) {
+        if (!mounted || display == null) return;
+        setState(() {
+          _allowSignup = display.allowSignup;
+          _policyLoaded = true;
+        });
+      }).catchError((_) {
+        if (mounted) setState(() => _policyLoaded = true);
+      });
+    } else {
+      _policyLoaded = true;
+    }
     // Register a test bridge handler so e2e tests can trigger sign-up
     // by calling window.sentin8TestSignUp() from JavaScript. This fills
     // the form controllers and calls _signUp() - the same code path
@@ -101,6 +125,7 @@ class _SignUpPageState extends State<SignUpPage> {
         _passwordCtrl.text,
         firstName: _firstNameCtrl.text.isNotEmpty ? _firstNameCtrl.text : null,
         lastName: _lastNameCtrl.text.isNotEmpty ? _lastNameCtrl.text : null,
+        clientId: widget.clientId,
       );
 
       // After successful sign-up, do NOT auto-complete the OAuth flow.
@@ -184,6 +209,57 @@ class _SignUpPageState extends State<SignUpPage> {
     final heading = branding.hasOrganizationName
         ? 'Create account for ${branding.organizationName}'
         : 'Create Account';
+    // The client does not admit self-registration (employee app): show the
+    // reason instead of a form the server would refuse.
+    if (_policyLoaded && !_allowSignup) {
+      return Scaffold(
+        body: Center(
+          child: GlassPanel(
+            maxWidth: 440,
+            padding: const EdgeInsets.all(Sentin8Spacing.xl),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Sentin8Logo(
+            size: 36,
+            logoUrl: branding.logoUrl,
+            logoIconUrl: branding.logoIconUrl,
+            logoUrlLight: branding.logoUrlLight,
+            logoIconUrlLight: branding.logoIconUrlLight),
+                const SizedBox(height: Sentin8Spacing.lg),
+                Text('Sign-up is not available',
+                    style: h2For(context), textAlign: TextAlign.center),
+                const SizedBox(height: Sentin8Spacing.md),
+                Text(
+                  'This application does not offer self-registration. '
+                  'Ask your administrator for access.',
+                  style: bodySecondaryFor(context),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: Sentin8Spacing.xl),
+                TextButton(
+                  onPressed: () {
+                    final scope = widget.scope ?? 'openid profile email';
+                    final signInUrl =
+                        '/sign-in'
+                        '?response_type=code'
+                        '&client_id=${widget.clientId ?? ''}'
+                        '${widget.redirectUri != null ? '&redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
+                        '${widget.state != null ? '&state=${widget.state}' : ''}'
+                        '&scope=${Uri.encodeQueryComponent(scope)}'
+                        '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
+                        '&code_challenge_method=S256';
+                    web.window.location.href = signInUrl;
+                  },
+                  child: const Text('Back to sign in'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,

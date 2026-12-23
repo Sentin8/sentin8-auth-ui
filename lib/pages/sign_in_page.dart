@@ -90,6 +90,12 @@ class _SignInPageState extends State<SignInPage> {
   // above the heading.
   ClientDisplay? _clientDisplay;
 
+  // Whether the requesting client admits public sign-up. The client's
+  // `allow_signup` mirrors the app instance's policy: an employee app has
+  // no self-service door, so its sign-in page renders no Sign up link.
+  // True until the client answers (and for a client-less platform sign-in).
+  bool _allowSignup = true;
+
   @override
   void initState() {
     super.initState();
@@ -119,9 +125,13 @@ class _SignInPageState extends State<SignInPage> {
     final cid = widget.clientId;
     if (cid != null && cid.isNotEmpty) {
       _api?.getClientDisplay(cid).then((display) {
-        if (mounted && display != null && display.hasAny) {
-          setState(() => _clientDisplay = display);
-        }
+        if (!mounted || display == null) return;
+        setState(() {
+          // Keep the display even when it carries no identity fields: its
+          // signup policy still gates the Sign up link.
+          _clientDisplay = display;
+          _allowSignup = display.allowSignup;
+        });
       }).catchError((_) {});
     }
   }
@@ -542,27 +552,29 @@ class _SignInPageState extends State<SignInPage> {
                               : const Text('Continue'),
                         ),
                         const SizedBox(height: Sentin8Spacing.lg),
-                        // Sign up link
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text("Don't have an account? ",
-                                  overflow: TextOverflow.ellipsis,
-                                  style: bodySecondaryFor(context)),
-                            ),
-                            TextButton(
-                              onPressed: () => _navigateTo('/sign-up'
-                                  '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
-                                  '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
-                                  '${widget.state != null ? '&state=${widget.state}' : ''}'
-                                  '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
-                                  '&code_challenge_method=S256'
-                                  '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
-                              child: const Text('Sign up'),
-                            ),
-                          ],
-                        ),
+                        // Sign up link - only where the client admits it (an
+                        // employee app has no self-service door).
+                        if (_allowSignup)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text("Don't have an account? ",
+                                    overflow: TextOverflow.ellipsis,
+                                    style: bodySecondaryFor(context)),
+                              ),
+                              TextButton(
+                                onPressed: () => _navigateTo('/sign-up'
+                                    '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
+                                    '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
+                                    '${widget.state != null ? '&state=${widget.state}' : ''}'
+                                    '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
+                                    '&code_challenge_method=S256'
+                                    '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
+                                child: const Text('Sign up'),
+                              ),
+                            ],
+                          ),
                       ] else ...[
                         // Step 2 - the credential step. The email chip shows
                         // the identified address with an edit affordance back
@@ -690,27 +702,29 @@ class _SignInPageState extends State<SignInPage> {
                           ),
                         ],
                         const SizedBox(height: Sentin8Spacing.lg),
-                        // Sign up link - step 2 keeps it visible too
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Flexible(
-                              child: Text("Don't have an account? ",
-                                  overflow: TextOverflow.ellipsis,
-                                  style: bodySecondaryFor(context)),
-                            ),
-                            TextButton(
-                              onPressed: () => _navigateTo('/sign-up'
-                                  '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
-                                  '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
-                                  '${widget.state != null ? '&state=${widget.state}' : ''}'
-                                  '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
-                                  '&code_challenge_method=S256'
-                                  '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
-                              child: const Text('Sign up'),
-                            ),
-                          ],
-                        ),
+                        // Sign up link - step 2 keeps it visible too (and
+                        // honours the same client policy).
+                        if (_allowSignup)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Flexible(
+                                child: Text("Don't have an account? ",
+                                    overflow: TextOverflow.ellipsis,
+                                    style: bodySecondaryFor(context)),
+                              ),
+                              TextButton(
+                                onPressed: () => _navigateTo('/sign-up'
+                                    '${widget.redirectUri != null ? '?redirect_uri=${Uri.encodeComponent(widget.redirectUri!)}' : ''}'
+                                    '${widget.clientId != null ? '&client_id=${widget.clientId}' : ''}'
+                                    '${widget.state != null ? '&state=${widget.state}' : ''}'
+                                    '${widget.codeChallenge != null ? '&code_challenge=${widget.codeChallenge}' : ''}'
+                                    '&code_challenge_method=S256'
+                                    '${widget.scope != null ? '&scope=${Uri.encodeQueryComponent(widget.scope!)}' : ''}'),
+                                child: const Text('Sign up'),
+                              ),
+                            ],
+                          ),
                       ],
                     ],
                   ),
