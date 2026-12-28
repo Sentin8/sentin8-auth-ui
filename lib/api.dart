@@ -31,7 +31,7 @@ class AuthApi {
   /// or of the session established by the most recent `signIn` - both
   /// feed the `X-Sentin8-CSRF` header on cookie-authenticated mutations
   /// (SEC-2.4.4); Bearer paths ignore it. Set by `getSession()` and by
-  /// `signIn` (AUTH-UI-4: a fresh sign-in must arm the CSRF header for
+  /// `signIn` (a fresh sign-in must arm the CSRF header for
   /// the immediately-following cookie-authenticated mutation, e.g. the
   /// CIBA assisted-login `complete` call).
   String? _restoredSessionToken;
@@ -93,7 +93,7 @@ class AuthApi {
     }
     _record('POST', '/v1/sign-in', res.statusCode, sw.elapsedMilliseconds);
     final body = _decode(res);
-    // AUTH-UI-4 - record the just-established session's token id so the
+    // - record the just-established session's token id so the
     // next cookie-authenticated mutation carries a valid `X-Sentin8-CSRF`
     // (SEC-2.4.4). Without this, the CIBA assisted-login `complete` call
     // made immediately after sign-in failed 403.
@@ -105,7 +105,7 @@ class AuthApi {
     return SignInResponse.fromJson(body);
   }
 
-  /// Identify step (IDFIRST-1): email-only - returns the continuation
+  /// Identify step email-only - returns the continuation
   /// token + the account's auth-method hints so the credential step can
   /// route (password / passkey / MFA expectation). Unknown emails answer
   /// the same shape (default hints) - the step differentiates nothing but
@@ -231,7 +231,7 @@ class AuthApi {
   /// Fetch the REQUESTING client's DCR display metadata (RFC 7591
   /// §2.1: `logo_uri` / `policy_uri` / `tos_uri` are "SHOULD be displayed
   /// to the End-User") - the sign-in page renders the client's identity
-  /// (CONFFIX-1, the suite's oidcc-registration-logo/policy/tos-uri
+  /// (the suite's oidcc-registration-logo/policy/tos-uri
   /// modules). Absent members = not registered; the page renders nothing
   /// client-specific for an unknown client.
   Future<ClientDisplay?> getClientDisplay(String clientId) async {
@@ -554,7 +554,7 @@ class SignInResponse {
       );
 }
 
-/// Identify answer from `POST /v1/sign-in/identify` (IDFIRST-1).
+/// Identify answer from `POST /v1/sign-in/identify`.
 ///
 /// The continuation token is opaque; `methods` routes the credential
 /// step ("password" always, "passkey" when an active WebAuthn factor
@@ -642,7 +642,7 @@ class AuthApiException implements Exception {
 
 /// The REQUESTING client's DCR display metadata (RFC 7591 §2.1 - the
 /// OP displays `logo_uri`/`policy_uri`/`tos_uri` to the End-User;
-/// CONFFIX-1). Absent members = not registered.
+/// Absent members = not registered.
 class ClientDisplay {
   final String clientName;
   final String logoUri;

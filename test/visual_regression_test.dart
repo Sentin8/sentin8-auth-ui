@@ -155,9 +155,9 @@ void main() {
       expect(branding.hasLogoIconLight, isFalse);
     });
 
-    // ── BRAND-1: theme/text propagation across every page ──────────────
+    // ── theme/text propagation across every page ──────────────
 
-    group('Light + dark sweep (BRAND-1): every page renders under both modes',
+    group('Light + dark sweep: every page renders under both modes',
         () {
       final pages = <String, Widget>{
         'sign-in': const SignInPage(),
@@ -257,7 +257,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    group('Identifier-first sign-in (IDFIRST-1)', () {
+    group('Identifier-first sign-in', () {
       testWidgets('Step 1 renders email field and Continue', (tester) async {
         await tester.pumpWidget(brandingHarness(const Branding()));
         await tester.pumpAndSettle();

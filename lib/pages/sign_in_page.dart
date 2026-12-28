@@ -75,7 +75,7 @@ class _SignInPageState extends State<SignInPage> {
   String? _error;
   AuthApi? _api;
 
-  // Identifier-first state machine (IDFIRST-1): step 1 collects the
+  // Identifier-first state machine step 1 collects the
   // email; the identify answer drives step 2 (password always,
   // passkey when the account has one, an MFA label when TOTP is
   // enrolled). The whole OAuth context stays in widget state across
@@ -85,7 +85,7 @@ class _SignInPageState extends State<SignInPage> {
 
   // The REQUESTING client's DCR display metadata (RFC 7591 §2.1 -
   // logo_uri/policy_uri/tos_uri are "SHOULD be displayed to the
-  // End-User"; CONFFIX-1): fetched in initState when the authorize
+  // End-User"): fetched in initState when the authorize
   // request carries a client_id, rendered as the client identity strip
   // above the heading.
   ClientDisplay? _clientDisplay;
@@ -118,7 +118,7 @@ class _SignInPageState extends State<SignInPage> {
     setDenyHandler(() {
       _denyAuthorizeFlow();
     });
-    // CONFFIX-1 (RFC 7591 §2.1): resolve the REQUESTING client's display
+    // (RFC 7591 §2.1): resolve the REQUESTING client's display
     // metadata (logo/policy/TOS) so the sign-in page shows the client
     // the user is authenticating TO. Failures render nothing (the
     // platform branding stands alone).

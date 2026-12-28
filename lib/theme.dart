@@ -694,7 +694,7 @@ class _TenantCssInjectorState extends State<TenantCssInjector> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-/// The REQUESTING client's identity strip (RFC 7591 §2.1 - CONFFIX-1):
+/// The REQUESTING client's identity strip (RFC 7591 §2.1):
 /// the sign-in page displays the OAuth client's `logo_uri`, display
 /// name, and its `policy_uri`/`tos_uri` links so the End-User sees
 /// WHICH client they are authenticating to. Links open in a new tab;
