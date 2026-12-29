@@ -251,9 +251,9 @@ class _SignInPageState extends State<SignInPage> {
           widget.scope != null &&
           widget.scope!.isNotEmpty &&
           widget.consentRequired) {
-        _navigateToConsent(res.userId, res.token);
+        _navigateToConsent(res.userId);
       } else {
-        await _completeOAuthFlow(res.userId, res.token);
+        await _completeOAuthFlow(res.userId);
       }
     } on AuthApiException catch (e) {
       setState(() => _error = _friendlyError(e));
@@ -342,7 +342,7 @@ class _SignInPageState extends State<SignInPage> {
   /// Complete the OAuth flow by calling /oauth/authorize/continue.
   /// This issues an authorization code and redirects the browser to
   /// the BFF callback URL.
-  Future<void> _completeOAuthFlow(String userId, String sessionToken) async {
+  Future<void> _completeOAuthFlow(String userId) async {
     if (widget.clientId == null || widget.clientId!.isEmpty) {
       // No OAuth context - redirect home
       _redirectAfterAuth(widget.redirectUri);
@@ -356,7 +356,6 @@ class _SignInPageState extends State<SignInPage> {
         state: widget.state ?? '',
         codeChallenge: widget.codeChallenge,
         userId: userId,
-        sessionToken: sessionToken,
         // OIDC params forwarded (DESIGN §9a.11) - the code record binds
         // exactly the request the caller made.
         nonce: widget.nonce,
@@ -381,14 +380,13 @@ class _SignInPageState extends State<SignInPage> {
   /// Navigate to the consent page with the OAuth params + session token.
   /// The consent page shows the requested data clusters, lets the customer
   /// approve/deny, and then calls authorize/continue to issue the code.
-  void _navigateToConsent(String userId, String sessionToken) {
+  void _navigateToConsent(String userId) {
     final params = <String, String>{
       'client_id': widget.clientId ?? '',
       'redirect_uri': widget.redirectUri ?? '',
       'scope': widget.scope ?? '',
       'state': widget.state ?? '',
       'user_id': userId,
-      'session_token': sessionToken,
       if (widget.codeChallenge != null) 'code_challenge': widget.codeChallenge!,
       if (widget.nonce != null) 'nonce': widget.nonce!,
       if (widget.responseMode != null) 'response_mode': widget.responseMode!,

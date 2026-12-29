@@ -27,7 +27,6 @@ class ConsentPage extends StatefulWidget {
   final String? state;
   final String? scope;
   final String? userId;
-  final String? sessionToken;
   final String? codeChallenge;
   final String? consentFlow;
   // OIDC Core §3.1.2.1 protocol params forwarded from the sign-in page
@@ -52,7 +51,6 @@ class ConsentPage extends StatefulWidget {
     this.state,
     this.scope,
     this.userId,
-    this.sessionToken,
     this.codeChallenge,
     this.consentFlow,
     this.nonce,
@@ -114,7 +112,7 @@ class _ConsentPageState extends State<ConsentPage> {
     // (the vertical service's SDUI consent page declares whether account
     // selection is needed). For now, we fetch accounts if a consent_flow
     // is present and user/session tokens are available.
-    if (_hasConsentFlow && widget.userId != null && widget.sessionToken != null) {
+    if (_hasConsentFlow && widget.userId != null) {
       _fetchAccounts();
     }
     // E2E/bridge: the approval + deny buttons are driven through the
@@ -132,7 +130,6 @@ class _ConsentPageState extends State<ConsentPage> {
       final api = AuthApi(baseUrl: '');
       final accounts = await api.fetchConsentAccounts(
         userId: widget.userId!,
-        sessionToken: widget.sessionToken!,
       );
       setState(() {
         _accounts = accounts;
@@ -190,7 +187,6 @@ class _ConsentPageState extends State<ConsentPage> {
         state: widget.state ?? '',
         codeChallenge: widget.codeChallenge,
         userId: widget.userId ?? '',
-        sessionToken: widget.sessionToken ?? '',
         selectedAccountIds: _selectedAccountIds.toList(),
         nonce: widget.nonce,
         responseMode: widget.responseMode,
@@ -226,9 +222,8 @@ class _ConsentPageState extends State<ConsentPage> {
     // the client sees a consistent error redirect (the suite's
     // user-rejects module checks the redirect's parameters).
     final userId = widget.userId ?? '';
-    final sessionToken = widget.sessionToken ?? '';
-    if (userId.isNotEmpty && sessionToken.isNotEmpty) {
-      _denyThroughAuth(userId, sessionToken);
+    if (userId.isNotEmpty) {
+      _denyThroughAuth(userId);
       return;
     }
     // No session yet (deny before sign-in completed) - the client-side
@@ -242,7 +237,7 @@ class _ConsentPageState extends State<ConsentPage> {
     }
   }
 
-  Future<void> _denyThroughAuth(String userId, String sessionToken) async {
+  Future<void> _denyThroughAuth(String userId) async {
     setState(() => _isLoading = true);
     try {
       final api = AuthApi(baseUrl: '');
@@ -253,7 +248,6 @@ class _ConsentPageState extends State<ConsentPage> {
         state: widget.state ?? '',
         codeChallenge: widget.codeChallenge,
         userId: userId,
-        sessionToken: sessionToken,
         selectedAccountIds: const [],
         nonce: widget.nonce,
         responseMode: widget.responseMode,

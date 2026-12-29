@@ -185,7 +185,6 @@ class _AuthApp extends StatelessWidget {
           state: q['state'],
           scope: q['scope'],
           userId: q['user_id'],
-          sessionToken: q['session_token'],
           codeChallenge: q['code_challenge'],
           nonce: q['nonce'],
           responseMode: q['response_mode'],

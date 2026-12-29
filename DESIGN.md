@@ -386,6 +386,12 @@ flowchart TD
 
 ## 8. Invariants, Insecure-Defaults Rejected, Unsafe Rationale
 
+**Consent credential never in a URL (hardening §3.23.10).** The consent
+page reads no `session_token` from its query; its API calls
+(`/v1/auth/consent/accounts`, `authorizeContinue`) authenticate from the
+same-origin `__session` cookie and send `X-Sentin8-CSRF` (armed at sign-in
+or by `GET /v1/session`) on the cookie-authenticated mutation.
+
 1. Same-origin only: no API call ever targets another host; there is no
    configurable backend address.
 2. Credentials (email/password) are confined to form state and one request

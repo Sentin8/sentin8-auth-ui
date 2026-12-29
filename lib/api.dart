@@ -418,7 +418,6 @@ class AuthApi {
     required String state,
     String? codeChallenge,
     required String userId,
-    required String sessionToken,
     List<String> selectedAccountIds = const [],
     // OIDC Core §3.1.2.1 protocol params (auth DESIGN §9a.11) - the
     // params the caller's authorize request carried, forwarded verbatim
@@ -449,7 +448,6 @@ class AuthApi {
         'state': state,
         if (codeChallenge != null) 'code_challenge': codeChallenge,
         'user_id': userId,
-        'session_token': sessionToken,
         'selected_account_ids': selectedAccountIds,
         if (nonce != null && nonce.isNotEmpty) 'nonce': nonce,
         if (responseMode != null && responseMode.isNotEmpty)
@@ -485,12 +483,13 @@ class AuthApi {
   /// Accounts"). Called from the consent page on the provider's auth domain.
   Future<List<Map<String, dynamic>>> fetchConsentAccounts({
     required String userId,
-    required String sessionToken,
   }) async {
     final sw = Stopwatch()..start();
+    // Cookie-authenticated (same-origin auth host); the session credential
+    // never rides the URL (hardening §3.23.10).
     final res = await _client.get(
-      Uri.parse('$baseUrl/v1/auth/consent/accounts?user_id=$userId&session_token=${Uri.encodeComponent(sessionToken)}'),
-      headers: _getHeaders,
+      Uri.parse('$baseUrl/v1/auth/consent/accounts?user_id=$userId'),
+      headers: _jsonHeaders,
     );
     sw.stop();
     if (res.statusCode >= 400) {
