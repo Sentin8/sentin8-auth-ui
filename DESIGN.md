@@ -259,7 +259,7 @@ state (all in-memory, never persisted):
 
 | State | Holder | Lifetime | Purpose |
 |---|---|---|---|
-| Session token id (`_restoredSessionToken`) | `AuthApi` | page session | Arms `x-sentin8-csrf` on cookie-authenticated mutations |
+| CSRF token (`_restoredSessionToken`) | `AuthApi` | page session | Arms `x-sentin8-csrf` on cookie-authenticated mutations |
 | Correlation id (`a8u-<epoch>-<rand>`) | `observability.dart` | page session | Request tracing across pages of one session |
 | Branding (`logoUrl, logoIconUrl, logoUrlLight, logoIconUrlLight, primaryColor, accentColor, fontFamily, themeMode, customCss, signInText, organizationName, privacyUrl, termsUrl`) | `BrandingProvider` | page session | Theme + logo (light/dark) + sign-in text + footer legal links + injected custom CSS |
 | Identify answer (`continuationToken, methods, mfaRequired, email`) | `SignInPage` state machine | step 2 of one page visit | Credential step routing (password / passkey / MFA expectation); dropped on Back |

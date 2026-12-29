@@ -27,13 +27,14 @@ class AuthApi {
   final String baseUrl;
   final http.Client _client;
 
-  /// Session token id of the RESTORED session (from `GET /v1/session`)
-  /// or of the session established by the most recent `signIn` - both
-  /// feed the `X-Sentin8-CSRF` header on cookie-authenticated mutations
-  /// (SEC-2.4.4); Bearer paths ignore it. Set by `getSession()` and by
-  /// `signIn` (a fresh sign-in must arm the CSRF header for
-  /// the immediately-following cookie-authenticated mutation, e.g. the
-  /// CIBA assisted-login `complete` call).
+  /// CSRF token of the RESTORED session (from `GET /v1/session`) or of the
+  /// session established by the most recent `signIn` - both feed the
+  /// `X-Sentin8-CSRF` header on cookie-authenticated mutations
+  /// (hardening §3.22.1, F17). It is a value DERIVED from the session
+  /// token, never the session token itself. Bearer paths ignore it. Set by
+  /// `getSession()` and by `signIn` (a fresh sign-in must arm the CSRF
+  /// header for the immediately-following cookie-authenticated mutation,
+  /// e.g. the CIBA assisted-login `complete` call).
   String? _restoredSessionToken;
 
   AuthApi({required this.baseUrl, http.Client? client})
@@ -93,13 +94,15 @@ class AuthApi {
     }
     _record('POST', '/v1/sign-in', res.statusCode, sw.elapsedMilliseconds);
     final body = _decode(res);
-    // - record the just-established session's token id so the
+    // Record the just-established session's DERIVED CSRF token so the
     // next cookie-authenticated mutation carries a valid `X-Sentin8-CSRF`
-    // (SEC-2.4.4). Without this, the CIBA assisted-login `complete` call
-    // made immediately after sign-in failed 403.
-    final token = body['token'] as String?;
-    if (token != null && token.isNotEmpty) {
-      _restoredSessionToken = token;
+    // (SEC-2.4.4, hardening §3.22.1). Without this, the CIBA
+    // assisted-login `complete` call made immediately after sign-in failed
+    // 403. `token` is still the session credential for the OAuth
+    // continuation; it is never sent as the CSRF header.
+    final csrf = body['csrf_token'] as String?;
+    if (csrf != null && csrf.isNotEmpty) {
+      _restoredSessionToken = csrf;
     }
     AuthUiMetrics().recordSignInSuccess();
     return SignInResponse.fromJson(body);
@@ -208,8 +211,9 @@ class AuthApi {
     _record('POST', '/v1/sign-out', res.statusCode, sw.elapsedMilliseconds);
   }
 
-  /// Get the current session from the cookie. Remembers the session token
-  /// id so later mutations can present the CSRF header (SEC-2.4.4).
+  /// Get the current session from the cookie. Remembers the DERIVED CSRF
+  /// token so later mutations can present the CSRF header (SEC-2.4.4,
+  /// hardening §3.22.1).
   Future<SessionResponse?> getSession() async {
     final sw = Stopwatch()..start();
     final res = await _client.get(
@@ -222,8 +226,8 @@ class AuthApi {
     final body = _decode(res);
     if (res.statusCode >= 400) return null;
     final session = SessionResponse.fromJson(body);
-    if (session.sessionToken.isNotEmpty) {
-      _restoredSessionToken = session.sessionToken;
+    if (session.csrfToken.isNotEmpty) {
+      _restoredSessionToken = session.csrfToken;
     }
     return session;
   }
@@ -612,14 +616,14 @@ class SessionResponse {
   /// Session token id - the CSRF header value (SEC-2.4.4) for
   /// cookie-authenticated mutations after a page reload. Empty when the
   /// server did not include it (pre-1.2.2 responses).
-  final String sessionToken;
+  final String csrfToken;
 
   const SessionResponse({
     required this.userId,
     required this.email,
     this.firstName,
     this.lastName,
-    this.sessionToken = '',
+    this.csrfToken = '',
   });
 
   factory SessionResponse.fromJson(Map<String, dynamic> json) => SessionResponse(
@@ -627,7 +631,7 @@ class SessionResponse {
         email: json['email'] as String? ?? '',
         firstName: json['first_name'] as String?,
         lastName: json['last_name'] as String?,
-        sessionToken: json['session_token'] as String? ?? '',
+        csrfToken: json['csrf_token'] as String? ?? '',
       );
 }
 
